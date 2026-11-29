@@ -67,10 +67,20 @@ const M=[
 const find=id=>M.find(m=>m.id==id),cv=m=>m.v.filter(v=>v[1]).sort((a,b)=>a[1]-b[1])[0];
 // Estimasi: DP = OTR Bali × persen DP; angsuran diskalakan proporsional terhadap sisa pembiayaan
 function est(v,i,pct){const r=P[v[2]];if(!r||!v[1])return null;const B=v[1]*1000,dp=Math.round(B*pct/1000)*1000,fin=B-dp,ins=Math.round(r[2][i]*fin/((r[0]-r[1][i])*1000))*1000;return{B,pct,dp,fin,ins,tot:ins*T[i],all:dp+ins*T[i],r,ind:v[2]=="avg"}}
-let cur=0,flt="Semua",ti=2,auto,GM="",gi=0;const CUST={name:"",wa:"",email:""},LAST={};
+let cur=0,flt="Semua",ti=2,auto,GM="",gi=0;const CUST={name:"",wa:"",email:""},LAST={};const CK="byd-cust";function saveCust(){try{sessionStorage.setItem(CK,JSON.stringify({name:CUST.name,wa:CUST.wa,email:CUST.email,id:CUST.id||null}))}catch(e){}}
+try{const o=JSON.parse(sessionStorage.getItem(CK)||"null");if(o&&o.name){Object.assign(CUST,o);const f=(i,v)=>{const el=document.getElementById(i);if(el&&!el.value)el.value=v||""};f("cn",o.name);f("cw",o.wa);f("cm",o.email)}}catch(e){}
 // Supabase (Edge Function + REST). Not configured => preview mode, nothing is saved.
 const SB={url:(BYD_CONFIG.supabaseUrl||"").replace(/\/$/,""),key:BYD_CONFIG.supabaseAnonKey||""};SB.on=!!(SB.url&&SB.key);
-async function sbFn(payload,ka){if(!SB.on)return{ok:false,reason:"not_configured"};const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);try{const r=await fetch(SB.url+"/functions/v1/submit-lead",{method:"POST",keepalive:!!ka,signal:ac.signal,headers:{"Content-Type":"application/json",apikey:SB.key,Authorization:"Bearer "+SB.key},body:JSON.stringify(payload)});const j=await r.json().catch(()=>({}));return r.ok&&j.ok?{ok:true,id:j.id,customer_id:j.customer_id}:{ok:false,reason:j.error||"http_"+r.status}}catch(e){return{ok:false,reason:"network"}}finally{clearTimeout(to)}}
+const AID=(()=>{try{let a=localStorage.getItem("byd-aid");if(!a){a=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("byd-aid",a)}return a}catch(e){return "a"+Math.random().toString(36).slice(2,12)}})();/* anonymous visitor id only; customer data is never kept in the browser as a database */
+async function sbFn(p,ka,ms){if(!SB.on)return{ok:false,reason:"not_configured"};const c=p.customer||{};let fn,args;
+switch(p.type){
+case"credit_lead":fn="submit_credit_lead";args={p_name:c.name,p_phone:c.whatsapp,p_email:c.email,p_source:p.page,p_hp:p.hp||""};break;
+case"credit_simulation":fn="submit_credit_simulation";args={p_name:c.name,p_phone:c.whatsapp,p_email:c.email,p_vehicle_model:p.vehicle_model,p_vehicle_variant:p.vehicle_variant,p_otr_price:p.otr_price,p_dp_percent:p.dp_percent,p_dp_amount:p.dp_amount,p_financing_amount:p.financing_amount,p_tenor_months:p.tenor_months,p_estimated_installment:p.estimated_installment,p_interest_assumption:p.interest_assumption||{},p_is_indicative:!!p.is_indicative,p_source:p.page,p_hp:p.hp||""};break;
+case"test_drive":fn="submit_test_drive";args={p_name:c.name,p_phone:c.whatsapp,p_email:c.email||null,p_vehicle_model:p.vehicle_model,p_vehicle_variant:p.vehicle_variant,p_location_type:p.location_type,p_preferred_date:p.preferred_date,p_preferred_time:p.preferred_time,p_notes:p.notes||null,p_source:p.page,p_hp:p.hp||""};break;
+case"whatsapp_click":fn="track_whatsapp_click";args={p_anonymous_id:AID,p_phone:c.whatsapp||null,p_page:p.page,p_interaction_type:p.interaction_type,p_vehicle_model:p.vehicle_model||null,p_simulation_id:p.simulation_id||null,p_booking_id:p.booking_id||null,p_message:p.message||null};break;
+default:return{ok:false,reason:"unknown_type"}}
+const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||9000),h={"Content-Type":"application/json",apikey:SB.key};if(/^eyJ/.test(SB.key))h.Authorization="Bearer "+SB.key;
+try{const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:!!ka,signal:ac.signal,headers:h,body:JSON.stringify(args)});const j=await r.json().catch(()=>({}));return r.ok&&j&&j.ok?{ok:true,id:j.id,customer_id:j.customer_id}:{ok:false,reason:(j&&(j.error||j.message))||"http_"+r.status}}catch(e){return{ok:false,reason:"network"}}finally{clearTimeout(to)}}
 const dpp=()=>Math.min(90,Math.max(0,parseFloat(String($("#kdp").value).replace(",","."))||0))/100,im=(m,i=0)=>`<img src="${IMG[m.id][i]}" alt="BYD ${m.n}" loading="lazy" decoding="async">`;
 $("#sub").innerHTML=M.map(m=>`<a href="#model-${m.id}">${m.n}</a>`).join("");
 $("#bg").onclick=()=>$("#mn").classList.toggle("open");
@@ -122,14 +132,17 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-k],[data-t
 if(a.dataset.k){$("#km").value=a.dataset.k;loadV()}if(a.dataset.td){tdPick(a.dataset.td)}});
 // credit simulation flow
 function setKS(n){document.querySelectorAll(".kp").forEach(p=>p.classList.toggle("on",+p.dataset.s==n));document.querySelectorAll("#ksteps li").forEach((l,i)=>{l.classList.toggle("on",i+1==n);l.classList.toggle("done",i+1<n)});const el=$(".ksec");if(el)scrollTo({top:el.offsetTop-70,behavior:RM?"auto":"smooth"})}
-$("#kcf").onsubmit=e=>{e.preventDefault();const n=$("#cn").value.trim(),w=$("#cw").value.replace(/[\s-]/g,""),m=$("#cm").value.trim();let ok=true;const set=(id,t)=>{$("#"+id).textContent=t;if(t)ok=false};
+$("#kcf").onsubmit=async e=>{e.preventDefault();const n=$("#cn").value.trim(),w=$("#cw").value.replace(/[\s-]/g,""),m=$("#cm").value.trim();let ok=true;const set=(id,t)=>{$("#"+id).textContent=t;if(t)ok=false};
 set("ce1",n.length<3?"Nama minimal 3 karakter.":"");set("ce2",/^(\+62|62|0)8\d{8,11}$/.test(w)?"":"Nomor WhatsApp tidak valid. Contoh: 081234567890.");set("ce3",/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)?"":"Masukkan alamat email yang valid.");
-if(!ok)return;CUST.name=n;CUST.wa=$("#cw").value.trim();CUST.email=m;$("#kcust").textContent=n+" · "+CUST.wa;calc();setKS(2)};
+if(!ok)return;const kb=$("#kcf .kbtn"),kt=kb.textContent;kb.disabled=true;kb.textContent="Menyimpan…";CUST.name=n;CUST.wa=$("#cw").value.trim();CUST.email=m;
+const rl=await sbFn({type:"credit_lead",hp:$("#chp").value,page:"#simulasi-kredit",customer:{name:n,whatsapp:CUST.wa,email:m}});
+kb.disabled=false;kb.textContent=kt;CUST.id=rl.ok?rl.customer_id:null;saveCust();/* if saving failed the customer still continues; the simulation step re-sends the customer data */
+$("#kcust").textContent=n+" · "+CUST.wa;calc();setKS(2)};
 $("#kback").onclick=()=>setKS(1);$("#knew").onclick=()=>{LAST.sim=null;ti=2;$("#kdp").value=20;loadV();setKS(2)};
 $("#ksub").onclick=async()=>{const m=find($("#km").value),v=m.v[+$("#kv").value||0],e=est(v,ti,dpp()),b=$("#ksub"),nt=$("#ksnote");
 if(!e){nt.textContent="Simulasi belum tersedia untuk varian ini, sehingga belum dapat dikirim.";return}
 nt.textContent="";b.disabled=true;b.textContent="Mengirim…";
-const r=await sbFn({type:"credit_simulation",hp:$("#chp").value,page:location.hash||"#simulasi-kredit",customer:{name:CUST.name,whatsapp:CUST.wa,email:CUST.email},vehicle_model:"BYD "+m.n,vehicle_variant:v[0].replace(/\s*\(harga \d+\)/,""),otr_price:e.B,dp_percent:Math.round(e.pct*10000)/100,dp_amount:e.dp,financing_amount:e.fin,tenor_months:T[ti],estimated_installment:e.ins,is_indicative:e.ind});
+const r=await sbFn({type:"credit_simulation",hp:$("#chp").value,page:location.hash||"#simulasi-kredit",customer:{name:CUST.name,whatsapp:CUST.wa,email:CUST.email},vehicle_model:"BYD "+m.n,vehicle_variant:v[0].replace(/\s*\(harga \d+\)/,""),otr_price:e.B,dp_percent:Math.round(e.pct*10000)/100,dp_amount:e.dp,financing_amount:e.fin,tenor_months:T[ti],estimated_installment:e.ins,is_indicative:e.ind,interest_assumption:{method:"dealer_rate_table",table:v[2],price_base_k:e.r[0],base_k:e.r[1][ti],factor:e.r[2][ti],formula:"installment = factor x financing / ((price_k - base_k) x 1000)",note:"Estimasi berbasis tabel skema dealer; bukan penawaran resmi lembaga pembiayaan."}});
 b.disabled=false;b.textContent="Kirim Simulasi";if(r.ok)LAST.sim=r.id;
 $("#kdt").textContent=r.ok?"Simulasi Anda Telah Dikirim":"Simulasi Anda Siap";
 $("#kdm").textContent=r.ok?"Terima kasih, "+CUST.name+". Data simulasi Anda sudah tercatat dan tim dealer dapat menindaklanjutinya.":"Terima kasih, "+CUST.name+". Berikut ringkasan estimasi Anda.";
@@ -137,10 +150,23 @@ $("#kdn").textContent=r.ok?"":r.reason=="not_configured"?"Mode pratinjau: Supaba
 $("#kds").innerHTML=[["Kendaraan","BYD "+m.n],["Varian",v[0].replace(/\s*\(harga \d+\)/,"")],["Harga OTR Bali",rp(e.B)],["DP ("+(e.pct*100).toFixed(1).replace(".",",")+"%)",rp(e.dp)],["Pembiayaan",rp(e.fin)],["Tenor",T[ti]+" bulan"],["Estimasi angsuran",rp(e.ins)+"/bln"+(e.ind?" (indikatif)":"")]].map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("");
 $("#kwa2").href=wa(`Halo BYD Arista Denpasar, saya ${CUST.name}. Saya baru mengirim simulasi kredit BYD ${m.n} ${v[0]}: OTR ${rp(e.B)}, DP ${rp(e.dp)}, tenor ${T[ti]} bln, estimasi angsuran ± ${rp(e.ins)}/bln. Mohon info lebih lanjut.`);setKS(3)};
 // WhatsApp click tracking (click only, not delivery)
-document.addEventListener("click",e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(!a)return;const inD=!$("#detail-view").classList.contains("hidden"),inK=!$("#kredit-view").classList.contains("hidden");
-const t=a.id=="tdgo"?"test_drive":inK?"credit_simulation":inD?"vehicle_inquiry":"general_inquiry";let msg="";try{msg=decodeURIComponent((a.href.split("text=")[1]||""))}catch(x){}
-const mm=a.id=="tdgo"?find(TD.m):inK?find($("#km").value):inD?find(GM):null,td=a.id=="tdgo",c=td?{name:$("#tn").value.trim(),whatsapp:$("#tw").value.trim(),email:$("#te").value.trim()}:{name:CUST.name,whatsapp:CUST.wa,email:CUST.email};
-sbFn({type:"whatsapp_click",page:location.hash||"#home",interaction_type:t,customer:c,vehicle_model:mm?"BYD "+mm.n:"",simulation_id:LAST.sim||null,booking_id:LAST.td||null,message:msg},true)},true);
+let WB=false;
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(!a)return;e.preventDefault();if(WB)return;WB=true;setTimeout(()=>{WB=false},1500);
+const inD=!$("#detail-view").classList.contains("hidden"),inK=!$("#kredit-view").classList.contains("hidden"),td=a.id=="tdgo",hs=location.hash||"#home";
+const t=td?"test_drive":inK?"credit_simulation":inD?"vehicle_inquiry":"general_inquiry";
+const mm=td?find(TD.m):inK?find($("#km").value):inD?find(GM):null;
+let url=a.href;
+if(a.id=="fab"||a.id=="dwa"){/* generic buttons: build a message that matches the vehicle or page */
+const G={"#test-drive":"saya ingin menjadwalkan test drive BYD.","#technology":"saya ingin tahu lebih lanjut tentang teknologi BYD.","#dealer":"saya ingin informasi showroom dan jam kunjungan."};
+const tx=mm?(inK?`saya tertarik BYD ${mm.n} dan ingin bertanya soal simulasi kredit.`:`saya tertarik dengan BYD ${mm.n}. Mohon info harga OTR Bali, promo, dan jadwal test drive.`):(G[hs]||"saya ingin bertanya tentang BYD.");
+url=wa("Halo BYD Arista Denpasar, "+tx)}
+let msg="";try{msg=decodeURIComponent((url.split("text=")[1]||""))}catch(x){}
+const c=td?{name:$("#tn").value.trim(),whatsapp:$("#tw").value.trim(),email:$("#te").value.trim()}:{name:CUST.name,whatsapp:CUST.wa,email:CUST.email};
+const w=window.open("","_blank");/* opened synchronously so mobile browsers do not block it */
+if(w){try{w.opener=null;w.document.title="WhatsApp";w.document.body.style.cssText="font:16px sans-serif;padding:24px";w.document.body.textContent="Membuka WhatsApp…"}catch(x){}}
+let done=false;const go=()=>{if(done)return;done=true;if(w&&!w.closed){try{w.location.href=url;return}catch(x){}}location.href=url};
+setTimeout(go,2500);/* hard limit: the customer is always redirected, even if Supabase is slow or offline */
+sbFn({type:"whatsapp_click",page:hs,interaction_type:t,customer:c,vehicle_model:mm?"BYD "+mm.n:"",simulation_id:LAST.sim||null,booking_id:LAST.td||null,message:msg},true,2400).then(go,go)},true);
 // routing hash
 function route(){const h=location.hash,k=h=="#simulasi-kredit",d=h.startsWith("#model-")&&detail(h.slice(7)),a=h=="#about";lb(0);
 $("#home-view").classList.toggle("hidden",k||d||a);$("#about-view").classList.toggle("hidden",!a);$("#kredit-view").classList.toggle("hidden",!k);$("#detail-view").classList.toggle("hidden",!d);
