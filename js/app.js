@@ -58,12 +58,12 @@ P.avg=(()=>{const ks=Object.keys(P);return[100000,[0,0,0,0,0],T.map((t,i)=>{cons
 const M=[
 {id:"atto-1",n:"Atto 1",t:"Hatchback",d:"EV hatchback perkotaan.",v:[["Standar",207000,"a1s",300,30.08],["Dynamic",218000,"a1d",300,30.08],["Premium",253000,"a1p",300,38.88]]},
 {id:"atto-3",n:"Atto 3",t:"SUV",d:"SUV listrik varian Advance+.",v:[["Advance+",433000,"a3",410,49.92]]},
-{id:"dolphin",n:"Dolphin",t:"Hatchback",d:"Hatchback listrik; harga termasuk wall charging.",v:[["Premium (harga 1)",447000,0,490,60.48,1],["Premium (harga 2)",438500,0,490,60.48,1],["Dynamic (harga 1)",387000,0,410,44.94,1],["Dynamic (harga 2)",378500,0,410,44.94,1]]},
+{id:"dolphin",n:"Dolphin",t:"Hatchback",d:"Hatchback listrik; harga termasuk wall charging.",v:[["Premium (harga 1)",447000,"avg",490,60.48,1],["Premium (harga 2)",438500,"avg",490,60.48,1],["Dynamic (harga 1)",387000,"avg",410,44.94,1],["Dynamic (harga 2)",378500,"avg",410,44.94,1]]},
 {id:"sealion-7",n:"Sealion 7",t:"SUV",d:"SUV listrik NIK 2026; termasuk wall charging.",v:[["Premium Ext",897000,"sl7"]]},
 {id:"seal",n:"Seal",t:"Sedan",d:"Sedan listrik NIK 2026; termasuk wall charging.",v:[["Premium",891000,"seal"]]},
 {id:"m6",n:"M6",t:"MPV",d:"MPV listrik keluarga: 7 seater dan captain seat.",v:[["Standar",413000,"m6s",420,55.4],["Superior 7 Seater",453000,"m67",530,71.8],["Superior Captain Seat",463000,"m6c",530,71.8]]},
 {id:"m6-dm",n:"M6 DM",t:"MPV",d:"MPV plug-in hybrid (DM).",v:[["Classic",310800,"dmc"],["Cross Advanced",372800,"dmx"],["Cross Premium",402800,"dmx6",0,0,2],["Classic Dynamic",0,"dmd"],["Cross Superior 7 Seat",0,"dmx7"]]},
-{id:"titan-7-dm",n:"Titan 7 DM",t:"SUV",d:"Urban Adventure Redefined.",v:[["Premium",659000,"avg"],["Performance",759000,"avg"]]}];
+{id:"titan-7-dm",n:"Titan 7 DM",t:"SUV",d:"Urban Adventure Redefined.",v:[["Premium",659000,"avg",110,26.6],["Performance",759000,"avg",155,35.6]]}];
 const find=id=>M.find(m=>m.id==id),cv=m=>m.v.filter(v=>v[1]).sort((a,b)=>a[1]-b[1])[0];
 // Estimasi: DP = OTR Bali × persen DP; angsuran diskalakan proporsional terhadap sisa pembiayaan
 function est(v,i,pct){const r=P[v[2]];if(!r||!v[1])return null;const B=v[1]*1000,dp=Math.round(B*pct/1000)*1000,fin=B-dp,ins=Math.round(r[2][i]*fin/((r[0]-r[1][i])*1000))*1000;return{B,pct,dp,fin,ins,tot:ins*T[i],all:dp+ins*T[i],r,ind:v[2]=="avg"}}
@@ -98,7 +98,7 @@ hero(0);if(!RM)auto=setInterval(()=>hero((cur+1)%M.length),6000);
 const types=["Semua",...new Set(M.map(m=>m.t))];
 $("#chips").innerHTML=types.map(t=>`<button data-t="${t}">${t}</button>`).join("");
 function rail(){document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",b.dataset.t==flt));
-$("#rail").innerHTML=M.filter(m=>flt=="Semua"||m.t==flt).map(m=>{const c=cv(m),e=est(c,2,.2);return `<article class="card"><a class="stage" href="#model-${m.id}" aria-label="Detail BYD ${m.n}">${im(m)}</a><div class="in"><span class="pill">${m.t}</span><h3>BYD ${m.n}</h3><p class="dsc">${m.d}</p><div class="otr"><small>OTR Bali mulai</small><b>${rp(c[1]*1000)}${c[5]?" ⚠":""}</b></div>${e?`<div class="cr"><span>DP 20% <b>${rp(e.dp)}</b></span><span>Estimasi angsuran <b>${rp(e.ins)}</b>/bln <i>(36 bln)</i></span></div>`:`<div class="cr"><span>Simulasi angsuran belum tersedia untuk model ini</span></div>`}<a class="btn p full" href="#model-${m.id}">Detail Kendaraan ›</a><div class="two2"><a class="btn" href="#simulasi-kredit" data-k="${m.id}">Simulasi</a><a class="btn" href="#test-drive" data-td="${m.id}">Test Drive</a></div></div></article>`}).join("")}
+$("#rail").innerHTML=M.filter(m=>flt=="Semua"||m.t==flt).map(m=>{const c=cv(m),e=est(c,2,.2);return `<article class="card"><a class="stage" href="#model-${m.id}" aria-label="Detail BYD ${m.n}">${im(m)}</a><div class="in"><span class="pill">${m.t}</span><h3>BYD ${m.n}</h3><p class="dsc">${m.d}</p><div class="otr"><small>OTR Bali mulai</small><b>${rp(c[1]*1000)}${c[5]?` <span class="warn" role="img" title="Harga perlu dikonfirmasi dealer" aria-label="Harga perlu dikonfirmasi dealer">⚠</span>`:""}</b></div>${e?`<div class="cr"><span>DP 20% <b>${rp(e.dp)}</b></span><span>Estimasi angsuran <b>${rp(e.ins)}</b>/bln <i>(36 bln${e.ind?", indikatif":""})</i></span></div>`:`<div class="cr"><span>Simulasi angsuran belum tersedia untuk model ini</span></div>`}<a class="btn p full" href="#model-${m.id}">Detail Kendaraan ›</a><div class="two2"><a class="btn" href="#simulasi-kredit" data-k="${m.id}">Simulasi</a><a class="btn" href="#test-drive" data-td="${m.id}">Test Drive</a></div><a class="pdfl" href="#" data-pdf="${m.id}" hidden>Unduh PDF</a></div></article>`}).join("")}
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(b){flt=b.dataset.t;rail()}};rail();
 // detail kendaraan
 const slot=(m,s)=>`<figure class="ph"><span>BYD ${m.n}</span><small>${s}.webp · foto belum diunggah</small>${PHOTOS_ENABLED?`<img src="images/byd/${m.id}/${s}.webp" alt="BYD ${m.n} – ${s}" loading="lazy" onerror="this.remove()">`:""}</figure>`;
@@ -109,16 +109,16 @@ document.addEventListener("click",e=>{const t=e.target;if(t.closest(".gt img"))g
 addEventListener("keydown",e=>{if($("#lb").hidden)return;if(e.key=="Escape")lb(0);if(e.key=="ArrowLeft")gset(gi-1);if(e.key=="ArrowRight")gset(gi+1)});
 function detail(id){const m=find(id);if(!m)return false;GM=id;gi=0;const c=cv(m);
 const rows=m.v.map(v=>{const e=est(v,2,.2);return `<tr><td><b>${v[0]}</b>${v[5]?`<br><span class="note">⚠ ${v[5]==1?"Varian/harga perlu konfirmasi":"Pemetaan skema kredit perlu konfirmasi"}</span>`:""}</td><td>${v[1]?rp(v[1]*1000):"Belum tersedia"}</td><td>${v[3]?v[3]+" km":"–"}</td><td>${v[4]?String(v[4]).replace(".",",")+" kWh":"–"}</td><td>${e?rp(e.dp):"–"}</td><td>${e?rp(e.ins):"–"}</td></tr>`}).join("");
-$("#detail-view").innerHTML=`<div class="kv"><div class="wrap two"><div><div class="eyebrow">${m.t}</div><h1 class="dh">BYD <b>${m.n}</b></h1><p style="color:#c9cacd;max-width:480px">${m.d}</p><p style="margin:18px 0;font-size:22px">OTR Bali mulai <b>${rp(c[1]*1000)}</b></p><a class="btn p" href="#simulasi-kredit" data-k="${m.id}">Simulasi Kredit</a><a class="btn" href="#test-drive" data-td="${m.id}">Test Drive</a><a class="btn" target="_blank" rel="noopener" href="${wa(`Halo BYD Arista Denpasar, saya tertarik BYD ${m.n}. Mohon info harga OTR Bali dan promo kredit.`)}">WhatsApp</a></div>${gallery(m)}</div></div>
-<section><div class="wrap"><h2>Varian & <b>harga</b></h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Varian</th><th>Harga OTR Bali</th><th>Jarak tempuh</th><th>Baterai</th><th>Est. DP 20%</th><th>Est. angsuran (36 bln)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Harga OTR Bali dari price list dealer; berubah sewaktu-waktu. DP & angsuran adalah ESTIMASI.</p>
+$("#detail-view").innerHTML=`<div class="kv"><div class="wrap two"><div><div class="eyebrow">${m.t}</div><h1 class="dh">BYD <b>${m.n}</b></h1><p style="color:#c9cacd;max-width:480px">${m.d}</p><p style="margin:18px 0;font-size:22px">OTR Bali mulai <b>${rp(c[1]*1000)}</b></p><a class="btn p" href="#simulasi-kredit" data-k="${m.id}">Simulasi Kredit</a><a class="btn" href="#test-drive" data-td="${m.id}">Test Drive</a><a class="btn" href="#" data-pdf="${m.id}" hidden>Unduh PDF Spesifikasi</a><a class="btn" target="_blank" rel="noopener" href="${wa(`Halo BYD Arista Denpasar, saya tertarik BYD ${m.n}. Mohon info harga OTR Bali dan promo kredit.`)}">WhatsApp</a></div>${gallery(m)}</div></div>
+<section><div class="wrap"><h2 data-en="Variants &amp; <b>prices</b>">Varian & <b>harga</b></h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Varian</th><th>Harga OTR Bali</th><th>Jarak tempuh</th><th>Baterai</th><th>Est. DP 20%</th><th>Est. angsuran (36 bln)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Harga OTR Bali dari price list dealer; berubah sewaktu-waktu. DP & angsuran adalah ESTIMASI.</p>
 
-<h2 style="margin-top:56px">Garansi <b>BYD</b></h2><p>Baterai 8 tahun (160.000 km) · Drive unit 8 tahun (150.000 km) · Kendaraan 6 tahun/150.000 km.</p></div></section>`;return true}
+<h2 style="margin-top:56px" data-en="BYD <b>Warranty</b>">Garansi <b>BYD</b></h2><p>Baterai 8 tahun (160.000 km) · Drive unit 8 tahun (150.000 km) · Kendaraan 6 tahun/150.000 km.</p></div></section>`;return true}
 // simulasi kredit
 $("#km").innerHTML=M.map(m=>`<option value="${m.id}">BYD ${m.n}</option>`).join("");
 $("#kt").innerHTML=T.map((t,i)=>`<button data-i="${i}">${t} bln</button>`).join("");
 function loadV(){const m=find($("#km").value);$("#kv").innerHTML=m.v.map((v,i)=>`<option value="${i}">${v[0]}</option>`).join("");$("#kstage").innerHTML=im(m);calc()}
 function calc(){const m=find($("#km").value),v=m.v[+$("#kv").value||0],e=est(v,ti,dpp());document.querySelectorAll("#kt button").forEach((b,i)=>b.classList.toggle("on",i==ti));
-$("#kn").textContent=v[2]=="avg"?"Estimasi indikatif berdasarkan rata-rata skema pembiayaan sebanding; bukan penawaran resmi lembaga pembiayaan.":v[5]?"⚠ Varian/harga perlu konfirmasi.":"";$("#ktd").dataset.td=m.id;
+$("#kn").innerHTML=[v[2]=="avg"?"Estimasi indikatif berdasarkan rata-rata skema pembiayaan sebanding; bukan penawaran resmi lembaga pembiayaan.":"",v[5]?"⚠ Varian/harga perlu konfirmasi.":""].filter(Boolean).join("<br>");$("#ktd").dataset.td=m.id;
 if(!e){$("#rm").innerHTML="–<small>"+(v[1]?"Simulasi angsuran untuk varian ini belum tersedia.":"Harga OTR Bali varian ini belum tersedia.")+"</small>";$("#rd").innerHTML="";$("#kwa").href=wa(`Halo BYD Arista Denpasar, saya tertarik BYD ${m.n} ${v[0]}. Mohon info harga OTR Bali dan simulasi kredit.`);return}
 const R=e.r,rows=[["Nama",CUST.name||"–"],["Kendaraan","BYD "+m.n],["Varian",v[0].replace(/\s*\(harga \d+\)/,"")],["Harga OTR Bali",rp(e.B)],["Persentase DP",(e.pct*100).toFixed(1).replace(".",",")+"%"],["Nominal DP",rp(e.dp)],["Sisa pembiayaan",rp(e.fin)],["Tenor",T[ti]+" bulan"],["Total angsuran",rp(e.tot)],["Total DP + angsuran",rp(e.all)]];
 $("#rm").innerHTML=rp(e.ins)+"<small>ESTIMASI per bulan · "+T[ti]+" bulan</small>";
@@ -216,3 +216,20 @@ document.querySelectorAll("[data-count]").forEach(e=>co.observe(e));
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
 document.querySelectorAll(".rev").forEach(el=>io.observe(el));
+
+// Vehicle PDFs (stored in Supabase): list on load, download on click. A document is either a file in the
+// "vehicle-brochures" Storage bucket (storage_path) or PDF bytes kept in the database (fetched via RPC).
+const DOCS={};
+async function sbRaw(fn,args,ms){if(!SB.on)return null;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||9000),h={"Content-Type":"application/json",apikey:SB.key};if(/^eyJ/.test(SB.key))h.Authorization="Bearer "+SB.key;
+try{const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",signal:ac.signal,headers:h,body:JSON.stringify(args||{})});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(to)}}
+function showPdf(){document.querySelectorAll("[data-pdf]").forEach(a=>{const h=!DOCS[a.dataset.pdf];if(a.hidden!==h)a.hidden=h})}
+new MutationObserver(showPdf).observe(document.body,{childList:true,subtree:true});
+(async()=>{const l=await sbRaw("list_vehicle_documents");if(Array.isArray(l)){l.forEach(d=>{DOCS[d.model_id]=d});showPdf()}})();
+document.addEventListener("click",async e=>{const a=e.target.closest("[data-pdf]");if(!a)return;e.preventDefault();const d=DOCS[a.dataset.pdf];if(!d||a.getAttribute("aria-busy"))return;
+const msg="PDF belum dapat diunduh. Silakan coba lagi atau hubungi kami lewat WhatsApp.",tr=s=>window.BYD_I18N?BYD_I18N.tr(s):s;
+if(d.storage_path){window.open(SB.url+"/storage/v1/object/public/vehicle-brochures/"+d.storage_path.split("/").map(encodeURIComponent).join("/"),"_blank","noopener");return}
+a.setAttribute("aria-busy","true");a.style.opacity=".6";
+try{const j=await sbRaw("get_vehicle_document",{p_model_id:a.dataset.pdf},15000);if(!j||!j.ok||!j.base64)throw 0;
+const bin=atob(j.base64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+const url=URL.createObjectURL(new Blob([u],{type:"application/pdf"})),l=document.createElement("a");l.href=url;l.download=j.filename||"BYD.pdf";l.rel="noopener";document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(url);l.remove()},8000)}
+catch(x){alert(tr(msg))}finally{a.removeAttribute("aria-busy");a.style.opacity=""}});
