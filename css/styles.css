@@ -118,3 +118,5 @@ header{background:rgba(255,255,255,.9);color:#111;backdrop-filter:blur(14px);-we
 .kdone{max-width:640px;margin:8px auto 0;background:#fff;border:1px solid #e3e4e7;border-radius:20px;padding:36px;box-shadow:0 20px 60px rgba(10,20,40,.07)}.kdone dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:18px 0;background:#f4f5f7;border-radius:14px;padding:18px}.kdone dt{color:#6b6d72}.kdone dd{margin:0;font-weight:600}.kdone .btn{border-color:#111;color:#111}.kdone .btn.p{background:var(--red);border-color:var(--red);color:#fff}
 .kp{display:none}.kp.on{display:block;animation:fd .45s ease both}.res .btn{border-color:#fff;color:#fff}.res .btn.p{background:var(--red);border-color:var(--red)}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 @media(max-width:860px){.kform,.kdone{padding:24px 20px}.kbar .btn{width:100%}}
+
+[data-pdf][hidden]{display:none!important}.pdfl{display:block;margin-top:12px;text-align:center;font-size:13px;font-weight:600;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;color:var(--ink);opacity:.75}.pdfl:hover{opacity:1}.warn{cursor:help}
