@@ -92,7 +92,7 @@ case"whatsapp_click":fn="track_whatsapp_click";args={p_anonymous_id:AID,p_phone:
 default:return{ok:false,reason:"unknown_type"}}
 const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||9000),h={"Content-Type":"application/json",apikey:SB.key};if(/^eyJ/.test(SB.key))h.Authorization="Bearer "+SB.key;
 try{const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:!!ka,signal:ac.signal,headers:h,body:JSON.stringify(args)});const j=await r.json().catch(()=>({}));return r.ok&&j&&j.ok?{ok:true,id:j.id,customer_id:j.customer_id}:{ok:false,reason:(j&&(j.error||j.message))||"http_"+r.status}}catch(e){return{ok:false,reason:"network"}}finally{clearTimeout(to)}}
-const dpp=()=>Math.min(90,Math.max(0,parseFloat(String($("#kdp").value).replace(",","."))||0))/100,im=(m,i=0)=>`<img src="${IMG[m.id][i]}" alt="${bnm(m)}" loading="lazy" decoding="async">`;
+const dpp=()=>Math.min(90,Math.max(0,parseFloat(String($("#kdp").value).replace(",","."))||0))/100,im=(m,i=0)=>`<img src="${IMG[m.id][i]}" alt="${bnm(m)} ${m.t}" loading="lazy" decoding="async">`;
 $("#sub").innerHTML=M.map(m=>`<a href="#model-${m.id}">${m.n}</a>`).join("");
 $("#bg").onclick=()=>$("#mn").classList.toggle("open");
 $("#mn").addEventListener("click",e=>{if(e.target.closest("a"))$("#mn").classList.remove("open")});
@@ -101,7 +101,7 @@ let tk=0;addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()
 // hero
 $("#tabs").innerHTML=M.map((m,i)=>`<button role="tab" data-i="${i}">${m.n}</button>`).join("");
 function hero(i){cur=i;const m=M[i],h=$("#hname");$("#himg").style.opacity=0;$("#bigname").style.opacity=0;h.style.opacity=0;h.style.transform="translateY(10px)";
-setTimeout(()=>{h.innerHTML=`${BR(m)}<b>${m.n}</b>`;$("#hdesc").textContent=m.d+" OTR Bali mulai "+rp(cv(m)[1]*1000)+".";$("#bigname").textContent=m.n;{const hi=$("#himg");hi.src=IMGH[m.id];hi.alt=bnm(m);hi.style.opacity=1;const bn=$("#bigname");bn.style.opacity=1;bn.style.fontSize="min(270px,"+(90/(m.n.length*.62)).toFixed(1)+"vw)"}$("#hexp").href="#model-"+m.id;h.style.opacity=1;h.style.transform="none"},RM?0:180);
+setTimeout(()=>{h.innerHTML=`${BR(m)}<b>${m.n}</b>`;$("#hdesc").textContent=m.d+" OTR Bali mulai "+rp(cv(m)[1]*1000)+".";$("#bigname").textContent=m.n;{const hi=$("#himg");hi.src=IMGH[m.id];hi.alt=bnm(m)+" "+m.t;hi.style.opacity=1;const bn=$("#bigname");bn.style.opacity=1;bn.style.fontSize="min(270px,"+(90/(m.n.length*.62)).toFixed(1)+"vw)"}$("#hexp").href="#model-"+m.id;h.style.opacity=1;h.style.transform="none"},RM?0:180);
 document.querySelectorAll("#tabs button").forEach((b,j)=>b.classList.toggle("on",j==i))}
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(b){hero(+b.dataset.i);clearInterval(auto)}};
 hero(0);if(!RM)auto=setInterval(()=>hero((cur+1)%M.length),6000);
@@ -113,7 +113,7 @@ $("#rail").innerHTML=M.filter(m=>flt=="Semua"||m.t==flt).map(m=>{const c=cv(m),e
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(b){flt=b.dataset.t;rail()}};rail();
 // detail kendaraan
 const slot=(m,s)=>`<figure class="ph"><span>${bnm(m)}</span><small>${s}.webp · foto belum diunggah</small>${PHOTOS_ENABLED?`<img src="images/byd/${m.id}/${s}.webp" alt="${bnm(m)} – ${s}" loading="lazy" onerror="this.remove()">`:""}</figure>`;
-function gallery(m){const a=IMG[m.id],n=a.length;return `<div class="gl"><div class="gm"><img id="gmain" src="${a[0]}" alt="${bnm(m)}">${n>1?'<button class="gn pv" aria-label="Foto sebelumnya">‹</button><button class="gn nx" aria-label="Foto berikutnya">›</button>':""}<button class="gz" aria-label="Perbesar foto">⤢</button></div>${n>1?`<div class="gt">${a.map((x,i)=>`<img src="${x}" data-i="${i}" alt="${bnm(m)} foto ${i+1}" class="${i?"":"on"}">`).join("")}</div>`:""}</div>`}
+function gallery(m){const a=IMG[m.id],n=a.length;return `<div class="gl"><div class="gm"><img id="gmain" src="${a[0]}" alt="${bnm(m)} ${m.t}">${n>1?'<button class="gn pv" aria-label="Foto sebelumnya">‹</button><button class="gn nx" aria-label="Foto berikutnya">›</button>':""}<button class="gz" aria-label="Perbesar foto">⤢</button></div>${n>1?`<div class="gt">${a.map((x,i)=>`<img src="${x}" data-i="${i}" alt="${bnm(m)} foto ${i+1}" class="${i?"":"on"}">`).join("")}</div>`:""}</div>`}
 function gset(i){const a=IMG[GM];gi=(i+a.length)%a.length;$("#gmain").src=a[gi];document.querySelectorAll(".gt img").forEach((t,j)=>t.classList.toggle("on",j==gi));if(!$("#lb").hidden)$("#lbi").src=a[gi]}
 function lb(o){const L=$("#lb"),a=IMG[GM]||[];L.hidden=!o;if(o){$("#lbi").src=a[gi];$("#lbp").style.display=$("#lbn").style.display=a.length>1?"":"none"}document.body.style.overflow=o?"hidden":""}
 document.addEventListener("click",e=>{const t=e.target;if(t.closest(".gt img"))gset(+t.dataset.i);else if(t.closest(".pv")||t.id=="lbp")gset(gi-1);else if(t.closest(".nx")||t.id=="lbn")gset(gi+1);else if(t.closest(".gz")||t.id=="gmain")lb(1);else if(t.id=="lb"||t.id=="lbx")lb(0)});
