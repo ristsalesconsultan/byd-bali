@@ -59,3 +59,11 @@ See `VALIDATION_REPORT.md` (e.g. Supabase not tested against a live project; onl
 
 ## Price list update (1 Dec 2026)
 Prices, range and battery figures in `M` were aligned with the BYD Arista Denpasar price list. Denza D9 and Denza Z9 GT were added (no credit scheme yet, so installment simulation shows "belum tersedia"). Variants not in the price list (Dolphin Dynamic, second Dolphin price) were removed.
+
+## SEO (Fase 1)
+- `index.html` head: title, meta description, canonical, Open Graph/Twitter Card, robots meta, JSON-LD (`WebSite` + `AutoDealer`, only data already on the site: name, address, phone, URL, logo, map link). Do **not** add opening hours, geo, rating, price range or social links to the JSON-LD until the real data exists (`npm run lint` rejects unverified fields).
+- Catalog/hero/menu HTML is pre-rendered into `index.html` between `<!--pre:...-->` markers by `scripts/prerender.js`, using the same code as `js/app.js` (no second template). `app.js` replaces those nodes on load, so nothing is duplicated. After editing models/prices/card template in `js/app.js` run `npm run seo:sync` (the production build also re-syncs `dist/index.html` automatically; `npm run lint` fails if the source is stale).
+- `npm run lint` = JS syntax + HTML/SEO metadata + JSON-LD + robots.txt + sitemap + prerender sync. `npm run check` = lint + build.
+- Custom domain: set `SITE_URL=https://your-domain` in Vercel; the build rewrites canonical, og:url, JSON-LD, sitemap and robots. Also update the default in `index.html`, `sitemap.xml`, `robots.txt` if you want the source to match.
+- `sitemap.xml` lists only real, standalone URLs (`/`). Hash views (`#about`, `#simulasi-kredit`, `#model-*`) are not separate pages for Google and must never be added to the sitemap. Giving them real URLs is Fase 2 (not done).
+- Sitemap `lastmod` comes from `git log` at build time when git metadata is available, otherwise the value in `sitemap.xml`.
