@@ -4,7 +4,7 @@ function loadEnv(){try{for(const l of fs.readFileSync(path.join(__dirname,'..','
 loadEnv();
 const ROOT=path.join(__dirname,'..'),PORT=process.env.PORT||3000;
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.woff':'font/woff','.txt':'text/plain; charset=utf-8'};
-const ALLOW=['index.html','css','js','images','fonts'];
+const ALLOW=['index.html','robots.txt','sitemap.xml','css','js','images','fonts'];
 function configJs(){const e=process.env;return 'window.BYD_CONFIG='+JSON.stringify({supabaseUrl:e.SUPABASE_URL||'',supabaseAnonKey:e.SUPABASE_ANON_KEY||'',imageTransform:e.SUPABASE_IMAGE_TRANSFORM==='true'})+';\n'}
 http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split('?')[0]);if(p==='/')p='/index.html';
