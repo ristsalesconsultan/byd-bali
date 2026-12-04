@@ -123,3 +123,9 @@ header{background:rgba(255,255,255,.9);color:#111;backdrop-filter:blur(14px);-we
 
 .spg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 40px}.spg div{border:1px solid #dde0e4;border-radius:12px;padding:14px 16px}.spg small{display:block;color:#6b6d72;font-size:12px;margin-bottom:4px}.spg b{font-size:18px}
 h1.eyebrow{margin:0}
+/* Fase 2: URL asli per model/halaman (komponen baru memakai gaya yang sudah ada) */
+.h2s{font-size:clamp(30px,4.5vw,56px);font-weight:300;line-height:1.1;margin:10px 0 36px}.h2s b{font-weight:800}
+.btn.ln{color:var(--fg);border-color:var(--fg)}.mi{max-width:780px;margin:0 0 16px}
+.bc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#6b6d72;margin:0 0 28px}.bc a{text-decoration:underline;text-underline-offset:3px}.bc a:hover{color:var(--red)}
+.chips a{border:1px solid #ccc;background:#fff;border-radius:30px;padding:8px 18px;transition:.2s}.chips a:hover{border-color:var(--fg)}.chips a span{color:#6b6d72}
+.kinfo{padding-top:56px;border-top:1px solid #e3e4e7}
