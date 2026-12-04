@@ -47,7 +47,7 @@ server.js, scripts/build.js zero-dependency dev server and build
 ## Where things live (js/app.js)
 - `M` – models, variants and **OTR Bali prices**; `P` – financing scheme table; `est()` – installment estimate (default DP 20%); Titan 7 DM uses the indicative averaged scheme `P.avg`.
 - `IMG` / `IMGH` – gallery and hero image paths (add up to 8 gallery photos per model; replace paths here or load them from Supabase `site_images`).
-- `route()` – hash routing: `#about`, `#simulasi-kredit`, `#model-<id>`, `#models`, `#technology`, `#test-drive`, `#dealer`.
+- `route()` – History API routing: `/`, `/model/<id>`, `/simulasi-kredit` (real URLs). Old `#model-<id>`, `#simulasi-kredit`, `#home` are redirected to real URLs; `#about`, `#models`, `#technology`, `#test-drive`, `#dealer` remain anchors on `/`.
 - `WA` – the dealership WhatsApp number (6287713750093). All `wa.me` clicks are tracked via a single delegated listener.
 - Launch popup, lightbox, test-drive wizard, credit wizard, About tabs/counters.
 
@@ -67,3 +67,12 @@ Prices, range and battery figures in `M` were aligned with the BYD Arista Denpas
 - Custom domain: set `SITE_URL=https://your-domain` in Vercel; the build rewrites canonical, og:url, JSON-LD, sitemap and robots. Also update the default in `index.html`, `sitemap.xml`, `robots.txt` if you want the source to match.
 - `sitemap.xml` lists only real, standalone URLs (`/`). Hash views (`#about`, `#simulasi-kredit`, `#model-*`) are not separate pages for Google and must never be added to the sitemap. Giving them real URLs is Fase 2 (not done).
 - Sitemap `lastmod` comes from `git log` at build time when git metadata is available, otherwise the value in `sitemap.xml`.
+
+## SEO (Fase 2) – URL asli per model
+- Real URLs: `/`, `/simulasi-kredit`, `/model/<id>` for every model in `M` (js/app.js). `npm run build` writes one prerendered HTML file per URL (`dist/model/<id>.html`, `dist/simulasi-kredit.html`, `dist/index.html`) plus `dist/404.html`; Vercel `cleanUrls` + `trailingSlash:false` serve them without `.html`.
+- Every page: unique title/description, own canonical, Open Graph, Twitter Card, one `<h1>`, content in the HTML (no JS needed), JSON-LD (`Car`/`Product` + `Offer` prices taken from the catalog, `BreadcrumbList`, `WebPage`, `AutoDealer`, `WebSite`). Titles/descriptions/JSON-LD are built by one shared block in `js/app.js` (`// seo meta`), executed by `scripts/prerender.js` at build time and by the browser on client-side navigation.
+- Adding/removing a model in `M` automatically adds/removes its page and sitemap entry. After changing models, prices, templates or `index.html`, run `npm run seo:sync` (updates index.html prerender, `seo-lastmod.json`, `sitemap.xml`); `npm run lint` fails if they are stale.
+- `<lastmod>`: `seo-lastmod.json` keeps a fingerprint of each page (final HTML + image bytes). Only pages whose fingerprint changed get today's date.
+- Asset paths are root-absolute (`/images/...`, `/css/...`, `/js/...`) so nested URLs work.
+- `npm start` serves the same pages as the build; `npm run preview` serves `dist/` with Vercel-like clean URLs and 404.
+- `#about` is still a hash view (not indexed, not in the sitemap).
