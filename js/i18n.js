@@ -227,13 +227,31 @@ var EN={
 "Menyiapkan PDF…": "Preparing PDF…",
 "PDF belum dapat diunduh. Silakan coba lagi atau hubungi kami lewat WhatsApp.": "The PDF could not be downloaded. Please try again or contact us via WhatsApp.",
 "Harga perlu dikonfirmasi dealer": "Price needs dealer confirmation",
-"Blade Battery generasi kedua dan FLASH Charging menjawab dua masalah utama mobil listrik: pengisian lambat dan performa buruk di suhu rendah.": "The second-generation Blade Battery and FLASH Charging address the two main problems of electric cars: slow charging and poor performance at low temperatures."
+"Blade Battery generasi kedua dan FLASH Charging menjawab dua masalah utama mobil listrik: pengisian lambat dan performa buruk di suhu rendah.": "The second-generation Blade Battery and FLASH Charging address the two main problems of electric cars: slow charging and poor performance at low temperatures.",
+"Beranda": "Home",
+"Hitung DP & angsuran · ESTIMASI": "Calculate down payment & installments · ESTIMATE",
+"Hitung Simulasi Kredit": "Calculate Credit Simulation",
+"Hitung sesuai DP dan tenor pilihan Anda di simulasi kredit.": "Calculate with your own down payment and tenor in the credit simulation.",
+"Hubungi kami lewat WhatsApp untuk informasi pembiayaan.": "Contact us via WhatsApp for financing information.",
+"Simulasi angsuran belum tersedia untuk model ini.": "Installment simulation is not yet available for this model.",
+"Lihat Lokasi Dealer": "View Dealer Location",
+"Mulai Simulasi Kredit Anda": "Start Your Credit Simulation",
+"Model BYD lainnya di Bali": "More BYD models in Bali",
+"Estimasi cicilan BYD di Bali": "Estimated BYD installments in Bali",
+"Model": "Model",
+"Simulasi kredit BYD Bali di BYD Arista Denpasar menghitung estimasi DP dan cicilan (angsuran) per bulan untuk tenor 12 sampai 60 bulan, berdasarkan harga OTR Bali. Tabel berikut memakai DP 20% dan tenor 36 bulan sebagai contoh; pilih model, varian, DP, dan tenor Anda sendiri pada formulir simulasi di atas.": "The BYD Bali credit simulation at BYD Arista Denpasar estimates your monthly down payment and installment for tenors of 12 to 60 months, based on the Bali OTR price. The table below uses a 20% down payment and a 36-month tenor as an example; choose your own model, variant, down payment and tenor in the simulation form above.",
+"Harga OTR Bali dari price list dealer; dapat berubah sewaktu-waktu. DP dan angsuran adalah ESTIMASI, bukan penawaran resmi lembaga pembiayaan.": "Bali OTR prices are from the dealer price list and may change at any time. Down payment and installments are ESTIMATES, not an official offer from a financing company.",
+"Harga OTR Bali (mulai)": "Bali OTR Price (from)"
 };
 var LS="byd-lang",cur="id",obs=null;
 var collapse=function(s){return s.replace(/[\s\u00a0]+/g," ").trim()};
 /* Indonesian numbers -> English: 1.000.000 -> 1,000,000 and 20,5 -> 20.5 */
 function N(s){return String(s).replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+/g,function(x){return x.replace(/\./g,"~").replace(/,/g,".").replace(/~/g,",")})}
 var RULES=[
+ [/^Varian (.+) di BYD Arista Denpasar: (.+)\. Harga OTR Bali mulai (Rp [\d.]+)\.$/, m=>m[1]+" variants at BYD Arista Denpasar: "+m[2].replace(/\bStandar\b/g,"Standard")+". Bali OTR price from "+N(m[3])+"."],
+ [/^Jarak tempuh hingga (\d+) km, kapasitas baterai hingga ([\d,]+) kWh\.$/, m=>"Range up to "+m[1]+" km, battery capacity up to "+N(m[2])+" kWh."],
+ [/^Estimasi cicilan (.+): DP 20% mulai (Rp [\d.]+) dan angsuran ± (Rp [\d.]+) per bulan \(tenor 36 bulan\)\.$/, m=>"Installment estimate for "+m[1]+": 20% down payment from "+N(m[2])+" and installments of about "+N(m[3])+" per month (36-month tenor)."],
+ [/^Beli (.+) di dealer BYD Denpasar: BYD Arista Denpasar, (.+)\.$/, m=>"Buy the "+m[1]+" at the BYD dealer in Denpasar: BYD Arista Denpasar, "+m[2]+"."],
  [/^Detail (.+)$/, m=>m[1]+" details"],
  [/^Terima kasih, (.*)\. Berikut ringkasan estimasi Anda\.$/, m=>"Thank you, "+m[1]+". Here is your estimate summary."],
  [/^Terima kasih, (.*)\. Data simulasi Anda sudah tercatat dan tim dealer dapat menindaklanjutinya\.$/, m=>"Thank you, "+m[1]+". Your simulation has been recorded and the dealer team can follow up."],
@@ -304,7 +322,7 @@ function set(l,save){
   watch();
   document.dispatchEvent(new CustomEvent("byd:lang",{detail:l}));
 }
-window.BYD_I18N={set:set,get:function(){return cur},tr:function(s){return cur==="en"?tr(s):s}};
+window.BYD_I18N={set:set,sync:function(){T0=document.title;M0=meta?meta.getAttribute("content"):"";head()},get:function(){return cur},tr:function(s){return cur==="en"?tr(s):s}};
 var sel=document.getElementById("lang");
 if(sel)sel.addEventListener("change",function(){set(sel.value.toLowerCase())});
 var saved="id";try{saved=localStorage.getItem(LS)||"id"}catch(e){}
