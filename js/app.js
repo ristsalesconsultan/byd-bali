@@ -94,8 +94,14 @@ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms||9000),h={"Conten
 try{const r=await fetch(SB.url+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:!!ka,signal:ac.signal,headers:h,body:JSON.stringify(args)});const j=await r.json().catch(()=>({}));return r.ok&&j&&j.ok?{ok:true,id:j.id,customer_id:j.customer_id}:{ok:false,reason:(j&&(j.error||j.message))||"http_"+r.status}}catch(e){return{ok:false,reason:"network"}}finally{clearTimeout(to)}}
 const dpp=()=>Math.min(90,Math.max(0,parseFloat(String($("#kdp").value).replace(",","."))||0))/100,im=(m,i=0)=>`<img src="${IMG[m.id][i]}" alt="${bnm(m)} ${m.t}" loading="lazy" decoding="async">`;
 $("#sub").innerHTML=M.map(m=>`<a href="/model/${m.id}">${m.n}</a>`).join("");
-$("#bg").onclick=()=>$("#mn").classList.toggle("open");
-$("#mn").addEventListener("click",e=>{if(e.target.closest("a"))$("#mn").classList.remove("open")});
+/* Mobile nav: one state function keeps panel, scroll lock (html.nav-open), aria-expanded and the ☰/✕ icon in sync. */
+const NV=$("#mn"),BG=$("#bg"),navOpen=()=>NV.classList.contains("open"),modalOpen=()=>["#lp","#lb","#tdc"].some(q=>{const x=$(q);return x&&!x.hidden});
+function navSet(o){NV.classList.toggle("open",o);document.documentElement.classList.toggle("nav-open",o);BG.setAttribute("aria-expanded",o?"true":"false");BG.textContent=o?"✕":"☰"}
+BG.onclick=()=>navSet(!navOpen());
+NV.addEventListener("click",e=>{if(e.target.closest("a"))navSet(false)});/* any link closes the menu */
+document.addEventListener("click",e=>{if(navOpen()&&!e.target.closest("#mn,#bg"))navSet(false)});/* tap outside the panel (logo / header strip) closes it */
+addEventListener("keydown",e=>{if(e.key=="Escape"&&navOpen()&&!modalOpen()){navSet(false);BG.focus()}});
+addEventListener("resize",()=>{if(navOpen()&&getComputedStyle(BG).display=="none")navSet(false)});/* left the mobile layout (e.g. rotated/resized past the breakpoint): reset state + release scroll lock */
 $("#fab").href=wa("Halo BYD Arista Denpasar, saya ingin bertanya tentang BYD.");$("#dwa").href=$("#fab").href;
 let tk=0;addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;document.querySelector("header").classList.toggle("sc",scrollY>40);if(!RM)$("#bigname").style.transform=`translate3d(0,${scrollY*.12}px,0)`})},{passive:true});
 // seo meta (sumber tunggal judul, deskripsi, JSON-LD; dipakai juga oleh scripts/prerender.js dan scripts/pages.js)
