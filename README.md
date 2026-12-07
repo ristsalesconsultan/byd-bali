@@ -55,7 +55,7 @@ server.js, scripts/build.js zero-dependency dev server and build
 `@keyframes fd` (view/step/tab entrance); 29 CSS transition declarations (header, dropdowns, buttons, cards, hero image/title fades, popup, lightbox, tabs); scroll-reveal via `IntersectionObserver` (`.rev` → `.in`, staggered delays on feature grids); count-up animation (`data-count`) via `requestAnimationFrame`; hero auto-rotation (6 s) with fade; hero outline-text **parallax** (rAF scroll handler on `#bigname`); smooth scrolling (`scroll-behavior`); popup entrance/exit. `prefers-reduced-motion` is honoured in CSS (3 media rules) and JS (`RM`: no auto-rotation, instant counters, instant scroll, faster popup).
 
 ## Known limitations
-See `VALIDATION_REPORT.md` (e.g. Supabase not tested against a live project; only 1 of 8 gallery photos per model; some low-resolution source photos; the flag ⚠ is kept for any variant needing dealer confirmation).
+See `VALIDATION_REPORT.md` (e.g. Supabase not tested against a live project; only 1 of 8 gallery photos per model; some low-resolution source photos; a plain text note (no warning symbol) is shown for any variant flagged as needing dealer confirmation).
 
 ## Price list update (1 Dec 2026)
 Prices, range and battery figures in `M` were aligned with the BYD Arista Denpasar price list. Denza D9 and Denza Z9 GT were added (no credit scheme yet, so installment simulation shows "belum tersedia"). Variants not in the price list (Dolphin Dynamic, second Dolphin price) were removed.
