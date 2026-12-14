@@ -26,7 +26,8 @@ for(const p of pages)if(!mf[p.path])mf[p.path]={lastmod:new Date().toISOString()
 w('sitemap.xml',sitemapXml(pages,mf,origin));
 let robots=fs.readFileSync(path.join(root,'robots.txt'),'utf8');if(site)robots=robots.split(DEF).join(site);w('robots.txt',robots);
 const e=process.env;
-const cfg='window.BYD_CONFIG='+JSON.stringify({supabaseUrl:e.SUPABASE_URL||'',supabaseAnonKey:e.SUPABASE_ANON_KEY||'',imageTransform:e.SUPABASE_IMAGE_TRANSFORM==='true'})+';\n';
+const ga=require('./ga-config.js').gaConfig(e,origin);
+const cfg='window.BYD_CONFIG='+JSON.stringify(Object.assign({supabaseUrl:e.SUPABASE_URL||'',supabaseAnonKey:e.SUPABASE_ANON_KEY||'',imageTransform:e.SUPABASE_IMAGE_TRANSFORM==='true'},ga))+';\n';
 w('js/config.js',cfg);
 let n=0;(function walk(d){for(const f of fs.readdirSync(d,{withFileTypes:true})){f.isDirectory()?walk(path.join(d,f.name)):n++}})(dist);
-console.log('Build OK -> dist/ ('+n+' files, '+pages.length+' pages + 404). Supabase configured: '+!!(e.SUPABASE_URL&&e.SUPABASE_ANON_KEY));
+console.log('Build OK -> dist/ ('+n+' files, '+pages.length+' pages + 404). Supabase configured: '+!!(e.SUPABASE_URL&&e.SUPABASE_ANON_KEY)+'. Google Analytics: '+(ga.gaId?'ON ('+ga.gaId+', consent '+ga.gaConsent+', hosts '+ga.gaHosts.join('/')+')':'off (no GA_MEASUREMENT_ID)'));
