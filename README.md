@@ -26,6 +26,19 @@ Copy `.env.example` to `.env` and fill the **public** values only:
 
 For Vercel: import the repo; `vercel.json` already sets `buildCommand` and `outputDirectory: dist`. Add the three `SUPABASE_*` env vars in the Vercel dashboard.
 
+## Google Analytics 4 (free, optional – OFF until you set an ID)
+Set in Vercel → Settings → Environment Variables, then **Redeploy** (values are baked in at build time, like Supabase):
+
+| Variable | Value |
+|---|---|
+| `GA_MEASUREMENT_ID` | `G-XXXXXXXXXX` (GA4 → Admin → Data streams → your web stream). Empty/invalid = analytics fully off |
+| `GA_REQUIRE_CONSENT` | optional; default consent banner ON (nothing is loaded or sent before "Izinkan"). `false` = no banner |
+| `GA_HOSTS` | optional extra hostnames allowed to report. The production host comes from `SITE_URL` (or the default origin); Vercel previews and localhost never report |
+
+Code: `js/analytics.js` (loader, consent, `window.bydTrack`), hooks in `js/app.js` (search for `gaEv` / `bydTrack`). Events: `page_view`, `view_vehicle`, `click_catalog`, `click_whatsapp`, `click_test_drive`, `credit_simulation`, `calculate_credit`, `submit_lead` (params: `vehicle_name`, `vehicle_variant`, `page_location`, `campaign_source`, plus `interaction_type`, `lead_type`, `link_location`, `tenor_months`, `dp_percent`). Names, phone numbers, e-mails and WhatsApp text are never sent.
+Owner switches: `?ga_debug=1` (GA4 DebugView), `?ga_internal=1` (mark this device as staff traffic; `=0` to undo).
+**GA4 setting required:** in the web stream turn OFF *Enhanced measurement → Page changes based on browser history events* (the site sends `page_view` itself; leaving it on double counts).
+
 ## Structure
 ```
 index.html                  all markup: header, hero, catalog, About, credit simulation, test drive, popups, footer
