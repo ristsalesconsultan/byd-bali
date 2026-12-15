@@ -75,7 +75,7 @@
     if (!show) { if (d) d.hidden = true; return }
     if (!d) {
       d = document.createElement("div"); d.id = "ckb"; d.className = "ckb"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Pengaturan analitik");
-      d.innerHTML = '<p>Kami memakai Google Analytics untuk mengetahui halaman dan model BYD yang paling diminati. Data bersifat statistik; nama, nomor WhatsApp, dan email Anda tidak dikirim ke Google Analytics.</p><div><button type="button" class="btn p" data-c="y">Izinkan</button><button type="button" class="btn" data-c="n">Tolak</button></div>';
+      d.innerHTML = '<p>Bantu kami meningkatkan pengalaman Anda saat menjelajahi website ini.</p><div><button type="button" class="btn p" data-c="y">Bersedia</button><button type="button" class="btn" data-c="n">Tidak, terima kasih</button></div>';
       d.addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) b.getAttribute("data-c") === "y" ? grant() : deny() });
       document.body.appendChild(d);
     }
