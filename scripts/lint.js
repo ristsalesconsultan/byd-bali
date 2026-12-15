@@ -25,7 +25,7 @@ const ids = [...src.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]), seen = new Set(
 for (const i of ids) { if (seen.has(i)) err('Duplicate id in index.html: ' + i); seen.add(i) }
 for (const id of ['hero', 'models', 'technology', 'test-drive', 'dealer', 'kredit-view', 'about-view', 'detail-view', 'tdf', 'kcf', 'fab', 'lang', 'ldj'])
   ok(seen.has(id), 'Required element #' + id + ' is missing');
-for (const s of ['config.js', 'app.js', 'i18n.js']) ok(src.includes('src="/js/' + s + '"'), 'Script /js/' + s + ' is not loaded');
+for (const s of ['config.js', 'analytics.js', 'app.js', 'i18n.js']) ok(src.includes('src="/js/' + s + '"'), 'Script /js/' + s + ' is not loaded');
 ok(!/(?:src|href)="(?:images|css|js)\//.test(src), 'index.html has a relative asset path; use root-absolute paths (/images/...) so /model/<id> works');
 ok(!/href="#(?:model-|simulasi-kredit|home)/.test(src + app), 'Hash links (#model-*, #simulasi-kredit, #home) must be real URLs');
 ok(!/"images\//.test(app.slice(0, 3000)), 'app.js image paths must be root-absolute');
