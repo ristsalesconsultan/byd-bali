@@ -6,3 +6,8 @@
 @media(min-width:861px){.hero.arc-on #himg{max-height:66%}}
 @media(min-width:601px) and (max-width:860px){.hero.arc-on .hstage{height:66vw;padding-top:0}.hero.arc-on #himg{width:80%}}
 @media(max-width:600px){.hero.arc-on .hstage{height:90vw;padding-top:0}.hero.arc-on #himg{width:96%}}
+/* Fitur di halaman detail */
+.fitur{background:#fff;color:#111;padding:64px 24px}.fitur-in{max-width:1200px;margin:0 auto}.fitur h2{font-size:clamp(28px,4vw,44px);margin:0 0 28px}
+.fitur-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:28px}.fitur figure{margin:0}
+.fitur img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#14161a;border-radius:10px}
+.fitur h3{font-size:19px;margin:14px 0 6px}.fitur p{margin:0;color:#55575c;line-height:1.55}.fitur small{display:inline-block;margin-top:8px;color:#c4001a;font-weight:600}.fitur .fitur-note{margin-top:28px;font-size:13px}
