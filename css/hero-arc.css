@@ -1,0 +1,8 @@
+/* Dinding foto melengkung, hanya aktif saat Atto 1 tampil. Rollback: hapus file ini, js/hero-arc.js, images/hero-arc/, dan 2 baris di index.html */
+.arc{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:0;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hero.arc-on .arc{display:block}
+.hero.arc-on #himg{mix-blend-mode:normal}
+.hero.arc-on .big{font-size:min(150px,15vw)!important}
+@media(min-width:861px){.hero.arc-on #himg{max-height:66%}}
+@media(min-width:601px) and (max-width:860px){.hero.arc-on .hstage{height:66vw;padding-top:0}.hero.arc-on #himg{width:80%}}
+@media(max-width:600px){.hero.arc-on .hstage{height:90vw;padding-top:0}.hero.arc-on #himg{width:96%}}
