@@ -66,3 +66,35 @@
   addEventListener('resize', () => on && start());
   sync();
 })();
+
+// Penjelasan fitur berfoto di halaman detail Atto 1 (/model/atto-1)
+(() => {
+  const dv = document.getElementById('detail-view');
+  if (!dv) return;
+  const F = [
+    ['06', 'Layar sentuh pintar 12,8 inci', 'Pusat kendali hiburan dan pengaturan mobil di tengah dashboard.', 'Varian Premium'],
+    ['09', 'Panel instrumen digital 7 inci', 'Menampilkan kecepatan, sisa jarak tempuh, level baterai, dan posisi gigi di depan pengemudi.'],
+    ['10', 'Tuas transmisi elektrik di kolom setir', 'Pilih R, N, D, atau P dari balik setir, sehingga konsol tengah lebih lapang.'],
+    ['02', 'Setir tilt dan telescopic', 'Tinggi dan jarak setir bisa disesuaikan dengan posisi duduk.', 'Varian Premium'],
+    ['04', 'Kursi elektrik', 'Atur posisi duduk lewat tombol di sisi kursi.', 'Varian Dynamic dan Premium'],
+    ['08', 'Wireless charging', 'Isi daya ponsel yang mendukung cukup dengan meletakkannya di konsol.', 'Varian Premium'],
+    ['03', 'Spion lipat', 'Spion dapat dilipat untuk memudahkan parkir di ruang sempit.'],
+    ['01', 'Kamera bantu parkir', 'Tampilan kamera membantu melihat area sekitar saat bermanuver.'],
+    ['07', 'Blade Battery', 'Baterai BYD dengan sel berbentuk bilah yang disusun rapat.'],
+    ['05', 'Struktur penggerak dan sasis', 'Baterai berada di lantai mobil, dengan motor listrik di bagian depan.']
+  ];
+  const sync = () => {
+    const ada = dv.querySelector('.fitur');
+    if (!/^\/model\/atto-1\/?$/.test(location.pathname)) { if (ada) ada.remove(); return; }
+    if (ada || !dv.children.length) return;
+    const s = document.createElement('section');
+    s.className = 'fitur';
+    s.innerHTML = '<div class="fitur-in"><h2>Fitur BYD Atto 1</h2><div class="fitur-grid">' +
+      F.map(([n, t, d, v]) => `<figure><img src="/images/hero-arc/atto-1/${n}.webp" alt="${t} BYD Atto 1" loading="lazy"><figcaption><h3>${t}</h3><p>${d}</p>${v ? `<small>${v}</small>` : ''}</figcaption></figure>`).join('') +
+      '</div><p class="fitur-note">Foto untuk ilustrasi. Ketersediaan fitur berbeda per varian, konfirmasikan ke sales kami.</p></div>';
+    dv.appendChild(s);
+  };
+  new MutationObserver(sync).observe(dv, { childList: true });
+  addEventListener('popstate', sync);
+  sync();
+})();
