@@ -242,6 +242,7 @@ var EN={
 "Harga OTR Bali (mulai)": "Bali OTR Price (from)"
 };
 var LS="byd-lang",cur="id",obs=null;
+if(window.BYD_I18N_EXTRA){for(var xk in window.BYD_I18N_EXTRA){if(Object.prototype.hasOwnProperty.call(window.BYD_I18N_EXTRA,xk))EN[xk.replace(/[\s\u00a0]+/g," ").trim()]=window.BYD_I18N_EXTRA[xk]}}
 var collapse=function(s){return s.replace(/[\s\u00a0]+/g," ").trim()};
 /* Indonesian numbers -> English: 1.000.000 -> 1,000,000 and 20,5 -> 20.5 */
 function N(s){return String(s).replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+/g,function(x){return x.replace(/\./g,"~").replace(/,/g,".").replace(/~/g,",")})}
@@ -321,6 +322,16 @@ function set(l,save){
   document.dispatchEvent(new CustomEvent("byd:lang",{detail:l}));
 }
 window.BYD_I18N={set:set,sync:function(){T0=document.title;M0=meta?meta.getAttribute("content"):"";head()},get:function(){return cur},tr:function(s){return cur==="en"?tr(s):s}};
+
+/* Teks sumber HTML yang berbahasa Inggris: tampil Indonesia di mode ID, Inggris di mode EN (lihat js/i18n-extra.js) */
+var SRCMAP={};
+if(window.BYD_I18N_SRC){for(var sk in window.BYD_I18N_SRC){if(!Object.prototype.hasOwnProperty.call(window.BYD_I18N_SRC,sk))continue;var sv=window.BYD_I18N_SRC[sk],ek=collapse(sk);SRCMAP[ek]=sv;EN[collapse(sv)]=(window.BYD_I18N_SRC_EN&&window.BYD_I18N_SRC_EN[sk])||sk}}
+function fixSource(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode())){var p=n.parentElement;if(!p||skipEl(p))continue;var k=collapse(n.nodeValue);if(Object.prototype.hasOwnProperty.call(SRCMAP,k))list.push([n,k])}
+  list.forEach(function(x){x[0].nodeValue=keepWS(x[0].nodeValue,SRCMAP[x[1]])})
+}
+fixSource();
 var sel=document.getElementById("lang");
 if(sel)sel.addEventListener("change",function(){set(sel.value.toLowerCase())});
 var saved="id";try{saved=localStorage.getItem(LS)||"id"}catch(e){}
