@@ -1,4 +1,4 @@
-/* Dinding foto melengkung, hanya aktif saat Atto 1 tampil. Rollback: hapus file ini, js/hero-arc.js, images/hero-arc/, dan 2 baris di index.html */
+/* Dinding foto melengkung, aktif saat Atto 1, Atto 3, Dolphin, M6, Seal, Sealion 7, M6 DM, Titan 7 DM, atau Denza D9 tampil. Rollback: hapus file ini, js/hero-arc.js, images/hero-arc/, dan 2 baris di index.html */
 .arc{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:0;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .hero.arc-on .arc{display:block}
 .hero.arc-on #himg{mix-blend-mode:normal}
