@@ -1,0 +1,467 @@
+diff --git a/css/hero-arc.css b/css/hero-arc.css
+index 5726be4..c2a469f 100644
+--- a/css/hero-arc.css
++++ b/css/hero-arc.css
+@@ -1,4 +1,4 @@
+-/* Dinding foto melengkung, aktif saat Atto 1, Atto 3, Dolphin, M6, Seal, Sealion 7, M6 DM, atau Titan 7 DM tampil. Rollback: hapus file ini, js/hero-arc.js, images/hero-arc/, dan 2 baris di index.html */
++/* Dinding foto melengkung, aktif saat Atto 1, Atto 3, Dolphin, M6, Seal, Sealion 7, M6 DM, Titan 7 DM, atau Denza D9 tampil. Rollback: hapus file ini, js/hero-arc.js, images/hero-arc/, dan 2 baris di index.html */
+ .arc{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:0;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+ .hero.arc-on .arc{display:block}
+ .hero.arc-on #himg{mix-blend-mode:normal}
+diff --git a/index.html b/index.html
+index 8ec3ae3..038b419 100644
+--- a/index.html
++++ b/index.html
+@@ -138,4 +138,5 @@
+ <script src="/js/analytics.js"></script>
+ <script src="/js/app.js"></script>
+ <script src="/js/hero-arc.js"></script>
++<script src="/js/i18n-extra.js"></script>
+ <script src="/js/i18n.js"></script></body></html>
+diff --git a/js/hero-arc.js b/js/hero-arc.js
+index 26edc84..d54e14e 100644
+--- a/js/hero-arc.js
++++ b/js/hero-arc.js
+@@ -1,4 +1,4 @@
+-// Dinding foto melengkung di belakang mobil Atto 1, Atto 3, Dolphin, M6, Seal, Sealion 7, M6 DM, dan Titan 7 DM (canvas). app.js tidak diubah.
++// Dinding foto melengkung di belakang mobil Atto 1, Atto 3, Dolphin, M6, Seal, Sealion 7, M6 DM, Titan 7 DM, dan Denza D9 (canvas). app.js tidak diubah.
+ (() => {
+   const hero = document.getElementById('hero'), img = document.getElementById('himg');
+   if (!hero || !img) return;
+@@ -6,7 +6,7 @@
+     const dir = `/images/hero-arc/${id}/`;
+     return { id, cut: cut || dir + 'mobil-cutout.webp', list: Array.from({ length: n }, (_, i) => dir + String(i + 1).padStart(2, '0') + '.webp') };
+   };
+-  const M = [model('atto-1', 10, window.ARC_CUT), model('atto-3', 6), model('dolphin', 6), model('m6', 9), model('seal', 7), model('sealion-7', 11), model('m6-dm', 8), model('titan-7-dm', 12)];
++  const M = [model('atto-1', 10, window.ARC_CUT), model('atto-3', 6), model('dolphin', 6), model('m6', 9), model('seal', 7), model('sealion-7', 11), model('m6-dm', 8), model('titan-7-dm', 12), model('denza-d9', 9)];
+   if (window.ARC_SRC) M[0].list = window.ARC_SRC;
+   const still = matchMedia('(prefers-reduced-motion: reduce)');
+   const K = 0.75; // kekuatan lengkung: tinggi di tepi layar = 1 + K kali tinggi di tengah
+@@ -74,7 +74,7 @@
+   sync();
+ })();
+ 
+-// Penjelasan fitur berfoto di halaman detail (/model/atto-1, atto-3, dolphin, m6, seal, sealion-7, m6-dm, titan-7-dm)
++// Penjelasan fitur berfoto di halaman detail (/model/atto-1, atto-3, dolphin, m6, seal, sealion-7, m6-dm, titan-7-dm, denza-d9)
+ (() => {
+   const dv = document.getElementById('detail-view');
+   if (!dv) return;
+@@ -163,19 +163,30 @@
+     ['10', 'Mode multi-medan dan crawl', 'Pilihan mode untuk salju, gunung, lumpur, dan pasir, ditambah mode crawl (creep) untuk melintasi medan berat dengan pelan.'],
+     ['11', 'Suspensi DiSus-C', 'Peredam yang bisa diatur ke karakter nyaman atau sporty sesuai gaya berkendara.'],
+     ['12', 'Performa tinggi dengan DM-p', 'Mesin 1.5 turbo khusus hybrid 110 kW, tenaga total motor 360 kW, torsi maksimum 630 Nm, dan 0–100 km/jam dalam 4,8 detik.']
++  ]],
++  'denza-d9': ['Denza D9', [
++    ['01', "Kabin mewah dengan lampu ambient", "Kursi berpola jahitan wajik, dashboard dua warna, layar sentuh besar di tengah, dan lampu ambient biru menciptakan suasana kabin yang elegan."],
++    ['02', "Devialet Premium Sound System", "Sistem audio premium Devialet dengan grille speaker bermotif yang menyatu dengan panel pintu."],
++    ['03', "Konsol tengah baru", "Deretan tombol fisik dan kenop bertekstur memudahkan akses fungsi utama seperti start/stop, lampu hazard, dan pengaturan kipas AC."],
++    ['04', "Detail suspensi depan", "Peredam, pegas, dan sistem rem di roda depan, bagian dari suspensi yang menjaga kenyamanan berkendara."],
++    ['05', "Sasis dengan baterai di lantai", "Ilustrasi tembus pandang memperlihatkan baterai di bawah lantai kabin, dengan suspensi dan sistem kemudi di bagian depan."],
++    ['06', "Pengaturan suspensi, kemudi, dan rem", "Layar sentuh menyediakan mode DiSus Comfort atau Sport, Comfort Control (Soft, Medium, Strong), serta mode bantuan kemudi dan rem."],
++    ['07', "9 airbag untuk tiga baris kursi", "Sistem 9 airbag SRS dirancang melindungi penumpang di ketiga baris kursi."],
++    ['08', "Rangka baja berkekuatan tinggi", "Struktur bodi dari rangka baja berkekuatan tinggi dengan perlindungan tabrakan lanjutan."],
++    ['09', "Bantuan berkendara cerdas (ADAS)", "Sistem bantuan pengemudi canggih meningkatkan keselamatan dan rasa percaya diri di setiap perjalanan."]
+   ]]
+   };
+   const sync = () => {
+     const ada = dv.querySelector('.fitur');
+-    const id = (location.pathname.match(/^\/model\/(atto-[13]|dolphin|m6|m6-dm|seal|sealion-7|titan-7-dm)\/?$/) || [])[1];
++    const id = (location.pathname.match(/^\/model\/(atto-[13]|dolphin|m6|m6-dm|seal|sealion-7|titan-7-dm|denza-d9)\/?$/) || [])[1];
+     if (ada && ada.dataset.id !== id) ada.remove();
+     if (!id || (ada && ada.dataset.id === id) || !dv.children.length) return;
+-    const [nama, F] = DATA[id];
++    const [nama, F] = DATA[id], br = id.startsWith('denza') ? '' : 'BYD ';
+     const s = document.createElement('section');
+     s.className = 'fitur';
+     s.dataset.id = id;
+-    s.innerHTML = `<div class="fitur-in"><h2>Fitur BYD ${nama}</h2><div class="fitur-grid">` +
+-      F.map(([n, t, d, v]) => `<figure><img src="/images/hero-arc/${id}/${n}.webp" alt="${t} BYD ${nama}" loading="lazy"><figcaption><h3>${t}</h3><p>${d}</p>${v ? `<small>${v}</small>` : ''}</figcaption></figure>`).join('') +
++    s.innerHTML = `<div class="fitur-in"><h2 data-en="${br}${nama} features">Fitur ${br}${nama}</h2><div class="fitur-grid">` +
++      F.map(([n, t, d, v]) => `<figure><img src="/images/hero-arc/${id}/${n}.webp" alt="${t}" loading="lazy"><figcaption><h3>${t}</h3><p>${d}</p>${v ? `<small>${v}</small>` : ''}</figcaption></figure>`).join('') +
+       '</div><p class="fitur-note">Foto untuk ilustrasi. Ketersediaan fitur berbeda per varian, konfirmasikan ke sales kami.</p></div>';
+     dv.appendChild(s);
+   };
+diff --git a/js/i18n-extra.js b/js/i18n-extra.js
+new file mode 100644
+index 0000000..cc86ef4
+--- /dev/null
++++ b/js/i18n-extra.js
+@@ -0,0 +1,203 @@
++/* Tambahan i18n: (1) BYD_I18N_EXTRA = kamus ID->EN tambahan; (2) BYD_I18N_SRC = teks sumber di HTML yang masih berbahasa Inggris, ditampilkan Indonesia pada mode ID.
++   Terjemahan EN untuk bagian "Fitur" di halaman detail model (dibuat oleh js/hero-arc.js) dan beberapa teks statis.
++   Dimuat SEBELUM js/i18n.js; i18n.js menggabungkannya ke kamus EN lewat window.BYD_I18N_EXTRA.
++   Kunci = teks Indonesia persis seperti di sumber, nilai = teks Inggris. */
++window.BYD_I18N_EXTRA = {
++  "Layar sentuh pintar 12,8 inci": "12.8-inch smart touchscreen",
++  "Pusat kendali hiburan dan pengaturan mobil di tengah dashboard.": "The control hub for entertainment and vehicle settings, in the center of the dashboard.",
++  "Varian Premium": "Premium variant",
++  "Panel instrumen digital 7 inci": "7-inch digital instrument cluster",
++  "Menampilkan kecepatan, sisa jarak tempuh, level baterai, dan posisi gigi di depan pengemudi.": "Shows speed, remaining range, battery level, and gear position right in front of the driver.",
++  "Tuas transmisi elektrik di kolom setir": "Electronic gear selector on the steering column",
++  "Pilih R, N, D, atau P dari balik setir, sehingga konsol tengah lebih lapang.": "Select R, N, D, or P from behind the steering wheel, leaving the center console roomier.",
++  "Setir tilt dan telescopic": "Tilt and telescopic steering wheel",
++  "Tinggi dan jarak setir bisa disesuaikan dengan posisi duduk.": "Steering wheel height and reach can be adjusted to your seating position.",
++  "Kursi elektrik": "Power seat",
++  "Atur posisi duduk lewat tombol di sisi kursi.": "Adjust your seating position with the buttons on the side of the seat.",
++  "Varian Dynamic dan Premium": "Dynamic and Premium variants",
++  "Wireless charging": "Wireless charging",
++  "Isi daya ponsel yang mendukung cukup dengan meletakkannya di konsol.": "Charge a compatible phone simply by placing it on the console.",
++  "Spion lipat": "Folding mirrors",
++  "Spion dapat dilipat untuk memudahkan parkir di ruang sempit.": "Mirrors fold in to make parking in tight spaces easier.",
++  "Kamera bantu parkir": "Parking assist camera",
++  "Tampilan kamera membantu melihat area sekitar saat bermanuver.": "The camera view helps you see your surroundings while maneuvering.",
++  "Blade Battery": "Blade Battery",
++  "Baterai BYD dengan sel berbentuk bilah yang disusun rapat.": "BYD battery with blade-shaped cells packed closely together.",
++  "Struktur penggerak dan sasis": "Drivetrain and chassis structure",
++  "Baterai berada di lantai mobil, dengan motor listrik di bagian depan.": "The battery sits in the floor of the car, with the electric motor at the front.",
++  "Interior hitam yang modern": "Modern black interior",
++  "Dashboard berlekuk dengan layar sentuh di tengah, panel instrumen digital, setir multifungsi, dan ventilasi AC bergaya khas Atto 3. Tombol di setir memudahkan pengaturan tanpa melepas genggaman.": "A contoured dashboard with a center touchscreen, digital instrument cluster, multifunction steering wheel, and Atto 3's signature air vents. Steering wheel buttons let you adjust settings without taking your hands off the wheel.",
++  "Electric tailgate": "Electric tailgate",
++  "Pintu bagasi buka dan tutup secara elektrik dengan satu sentuhan. Praktis saat tangan penuh membawa koper atau belanjaan.": "The tailgate opens and closes electrically with a single touch. Handy when your hands are full of luggage or groceries.",
++  "BYD Blade Battery": "BYD Blade Battery",
++  "Baterai LFP (lithium iron phosphate) dengan sel berbentuk bilah yang disusun rapat, dirancang untuk stabilitas panas yang baik. Kapasitas 49,92 kWh dengan jarak tempuh hingga 410 km; jarak nyata bergantung pada kondisi berkendara.": "LFP (lithium iron phosphate) battery with closely packed blade-shaped cells, designed for good thermal stability. 49.92 kWh capacity with a range of up to 410 km; real-world range depends on driving conditions.",
++  "e-Platform 3.0": "e-Platform 3.0",
++  "Platform khusus mobil listrik. Baterai berada di lantai sehingga titik berat rendah dan kabin lebih lapang, dengan motor listrik dan komponen penggerak terintegrasi di bagian depan.": "A dedicated electric vehicle platform. The battery sits in the floor for a low center of gravity and a roomier cabin, with the electric motor and drive components integrated at the front.",
++  "Velg alloy 18 inci": "18-inch alloy wheels",
++  "Desain dua warna yang sporty, dipadukan dengan ban berukuran 235/50 R18.": "A sporty two-tone design, paired with 235/50 R18 tires.",
++  "Lampu LED": "LED headlights",
++  "Lampu depan LED yang menyatu dengan garis gril, memberi pencahayaan terang dan tampilan depan yang mudah dikenali.": "LED headlights that blend into the grille line, giving bright illumination and an easily recognizable front end.",
++  "Lampu depan kombinasi Crystal LED": "Crystal LED combination headlights",
++  "Lampu depan LED dengan garis cahaya yang membingkai wajah Dolphin, menyatu dengan panel depan berlogo BYD.": "LED headlights with light lines that frame the Dolphin's face, blending into the front panel with the BYD badge.",
++  "Detail Crystal LED": "Crystal LED details",
++  "Proyektor LED dan garis lampu berlapis memberi pencahayaan terang sekaligus tampilan seperti kristal.": "LED projectors and layered light lines give bright illumination and a crystal-like look.",
++  "Lampu belakang LED": "LED taillights",
++  "Bilah lampu LED membentang selebar bagian belakang, sehingga mobil mudah terlihat dan punya identitas yang kuat.": "An LED light bar spans the full width of the rear, making the car easy to see and giving it a strong identity.",
++  "Detail lampu belakang": "Taillight details",
++  "Motif garis menyilang pada lampu belakang, dipadukan dengan tulisan Build Your Dreams.": "A crisscross line pattern on the taillights, paired with the Build Your Dreams lettering.",
++  "Platform khusus mobil listrik. Baterai berada di lantai sehingga titik berat rendah dan kabin lebih lapang, dengan motor listrik terintegrasi di bagian depan.": "A dedicated electric vehicle platform. The battery sits in the floor for a low center of gravity and a roomier cabin, with the electric motor integrated at the front.",
++  "Baterai LFP (lithium iron phosphate) dengan sel berbentuk bilah, dirancang untuk stabilitas panas yang baik. Varian Premium berkapasitas 60,48 kWh dengan jarak tempuh hingga 490 km; jarak nyata bergantung pada kondisi berkendara.": "LFP (lithium iron phosphate) battery with blade-shaped cells, designed for good thermal stability. The Premium variant has a 60.48 kWh capacity with a range of up to 490 km; real-world range depends on driving conditions.",
++  "Kabin keluarga 3 baris": "3-row family cabin",
++  "Tiga baris kursi dirancang untuk perjalanan keluarga, dengan ventilasi AC hingga ke belakang.": "Three rows of seats designed for family trips, with air conditioning vents reaching all the way to the back.",
++  "Pilihan 7 kursi": "7-seat option",
++  "Susunan 2+3+2 untuk keluarga yang membutuhkan kapasitas penumpang lebih banyak.": "A 2+3+2 layout for families who need more passenger capacity.",
++  "Varian Standar dan Superior 7 Seater": "Standard and Superior 7 Seater variants",
++  "Pilihan 6 kursi captain seat": "6-seat captain seat option",
++  "Dua kursi terpisah di baris kedua dengan sandaran tangan, memberi akses lebih mudah ke baris ketiga.": "Two separate second-row seats with armrests, giving easier access to the third row.",
++  "Varian Superior Captain Seat": "Superior Captain Seat variant",
++  "Atap kaca panorama": "Panoramic glass roof",
++  "Membuat kabin terasa lebih terang dan lapang.": "Makes the cabin feel brighter and more spacious.",
++  "Layar sentuh infotainment 12,8 inci": "12.8-inch infotainment touchscreen",
++  "Pusat kendali hiburan, navigasi, dan pengaturan mobil.": "The control hub for entertainment, navigation, and vehicle settings.",
++  "Panel instrumen LCD 10,25 inci": "10.25-inch LCD instrument cluster",
++  "Kecepatan, level baterai, sisa jarak tempuh, dan informasi berkendara tampil jelas di depan pengemudi.": "Speed, battery level, remaining range, and driving information are shown clearly in front of the driver.",
++  "Bagasi luas dan fleksibel": "Spacious and flexible cargo space",
++  "Konfigurasi kursi bisa disesuaikan untuk membawa koper dan barang lebih banyak.": "The seat configuration can be adjusted to carry more luggage and cargo.",
++  "Pengisian daya DC cepat": "Fast DC charging",
++  "Daya pengisian DC hingga 143 kW (Standar) dan 178 kW (Superior). Waktu pengisian bergantung pada charger dan kondisi baterai.": "DC charging power of up to 143 kW (Standard) and 178 kW (Superior). Charging time depends on the charger and battery condition.",
++  "Akselerasi responsif": "Responsive acceleration",
++  "Torsi motor listrik tersedia seketika. Varian Superior melaju 0–100 km/jam dalam 6,7 detik.": "Electric motor torque is available instantly. The Superior variant accelerates from 0–100 km/h in 6.7 seconds.",
++  "Varian Superior": "Superior variant",
++  "Lampu depan LED yang ramping dengan lampu siang berpola garis di bumper, mempertegas karakter sporty Seal.": "Sleek LED headlights with line-patterned daytime running lights in the bumper, emphasizing the Seal's sporty character.",
++  "Velg 19 inci dan kaliper rem merah": "19-inch wheels and red brake calipers",
++  "Velg alloy dua warna dipadukan dengan kaliper rem bercat merah.": "Two-tone alloy wheels paired with red-painted brake calipers.",
++  "Kombinasi pada foto khusus varian Performance": "Combination shown in the photo is for the Performance variant only",
++  "Desain kabin elegan": "Elegant cabin design",
++  "Kursi berpola jahitan wajik, lampu ambient, dan dashboard yang berorientasi ke pengemudi.": "Seats with a diamond-stitch pattern, ambient lighting, and a driver-oriented dashboard.",
++  "Layar sentuh putar 15,6 inci": "15.6-inch rotating touchscreen",
++  "Layar dapat diputar ke posisi vertikal atau horizontal untuk navigasi, hiburan, dan pengaturan mobil.": "The screen can rotate to a vertical or horizontal position for navigation, entertainment, and vehicle settings.",
++  "Atap kaca luas dengan tirai elektrik untuk mengatur cahaya yang masuk ke kabin.": "A large glass roof with an electric shade to control the light entering the cabin.",
++  "Cell to Body (CTB)": "Cell to Body (CTB)",
++  "Baterai Blade menjadi bagian dari struktur bodi, sehingga bodi lebih kaku dan ruang kabin lebih efisien.": "The Blade battery becomes part of the body structure, making the body stiffer and the cabin space more efficient.",
++  "Suspensi DiSus-C": "DiSus-C suspension",
++  "Sistem peredam adaptif yang menyesuaikan redaman mengikuti kondisi jalan dan cara berkendara, untuk kenyamanan dan kestabilan.": "An adaptive damping system that adjusts damping to road conditions and driving style, for comfort and stability.",
++  "Varian Performance": "Performance variant",
++  "Kecepatan maksimum 215 km/jam": "Top speed of 215 km/h",
++  "Tenaga motor listrik tersedia seketika, sehingga mobil melaju kencang tanpa terasa dipaksa.": "Electric motor power is available instantly, so the car accelerates strongly without feeling strained.",
++  "Suspensi canggih": "Advanced suspension",
++  "Double-wishbone di depan dan multi-link di belakang, dilengkapi peredam FSD untuk kenyamanan dan kestabilan.": "Double-wishbone at the front and multi-link at the rear, equipped with FSD dampers for comfort and stability.",
++  "Platform khusus mobil listrik. Baterai berada di lantai dengan motor listrik di sumbu depan dan belakang, untuk berkendara yang andal dan nyaman.": "A dedicated electric vehicle platform. The battery sits in the floor with electric motors on the front and rear axles, for reliable and comfortable driving.",
++  "Sistem iTAC": "iTAC system",
++  "Intelligent Torque Adaption Control mengatur distribusi torsi ke roda untuk mengurangi selip saat menikung dan di jalan licin.": "Intelligent Torque Adaption Control manages torque distribution to the wheels to reduce slip when cornering and on slippery roads.",
++  "Khusus varian Performance": "Performance variant only",
++  "Powertrain elektrik 8-in-1": "8-in-1 electric powertrain",
++  "Delapan komponen penggerak utama diintegrasikan dalam satu unit, sehingga ruang terpakai lebih efisien dan energi lebih hemat.": "Eight main drive components are integrated into a single unit, making better use of space and saving energy.",
++  "Blade Battery menjadi bagian dari struktur bodi bersama e-Platform 3.0, sehingga bodi lebih kokoh dan keselamatan meningkat.": "The Blade Battery becomes part of the body structure together with e-Platform 3.0, making the body sturdier and improving safety.",
++  "Baterai LFP (lithium iron phosphate) dengan sel berbentuk bilah yang disusun rapat, dirancang untuk keamanan dan stabilitas panas yang baik.": "LFP (lithium iron phosphate) battery with closely packed blade-shaped cells, designed for safety and good thermal stability.",
++  "Peringatan tabrakan depan": "Forward collision warning",
++  "Mendeteksi kendaraan di depan dan memberi peringatan saat jarak mulai berbahaya.": "Detects vehicles ahead and warns you when the distance becomes dangerous.",
++  "Peringatan pintu terbuka (DOW)": "Door Open Warning (DOW)",
++  "Memperingatkan penumpang bila ada kendaraan atau pesepeda mendekat dari belakang saat pintu akan dibuka.": "Warns passengers if a vehicle or cyclist is approaching from behind when a door is about to be opened.",
++  "Adaptive Cruise Control": "Adaptive Cruise Control",
++  "Menjaga kecepatan dan jarak aman dengan kendaraan di depan secara otomatis.": "Automatically maintains speed and a safe distance from the vehicle ahead.",
++  "High Beam Assist (HBA)": "High Beam Assist (HBA)",
++  "Lampu jauh menyala dan meredup otomatis saat ada kendaraan lain di depan, sehingga pengemudi lawan tidak silau.": "High beams switch on and dim automatically when another vehicle is ahead, so oncoming drivers are not dazzled.",
++  "Kabin lapang dan rapi": "Spacious and tidy cabin",
++  "Ruang untuk semua penumpang, dengan dashboard yang bersih dan tidak berantakan.": "Room for all passengers, with a clean, uncluttered dashboard.",
++  "Semua informasi berkendara tampil tajam dan langsung di depan mata pengemudi.": "All driving information is displayed sharply, right in front of the driver.",
++  "Tersedia pada varian tertentu": "Available on selected variants",
++  "Layar sentuh 12,8 inci": "12.8-inch touchscreen",
++  "Pusat kendali hiburan, navigasi, dan pengaturan mobil dalam satu layar.": "The control hub for entertainment, navigation, and vehicle settings on a single screen.",
++  "Teknologi DM (Dual Mode)": "DM (Dual Mode) technology",
++  "Platform plug-in hybrid yang berpindah mulus antara tenaga listrik dan mesin bensin. Senyap saat bisa, bertenaga saat dibutuhkan, dan tetap irit.": "A plug-in hybrid platform that shifts smoothly between electric power and the petrol engine. Quiet when it can be, powerful when needed, and still efficient.",
++  "Torsi instan dan akselerasi halus": "Instant torque and smooth acceleration",
++  "Tenaga langsung terasa saat pedal gas diinjak, dengan akselerasi 0–100 km/jam dalam 9,1 detik.": "Power is felt immediately when you press the accelerator, with 0–100 km/h acceleration in 9.1 seconds.",
++  "Cross Over Fender": "Cross Over Fender",
++  "Fender hitam di keempat roda memberi tampilan lebih lebar dan gagah, sekaligus melindungi bodi.": "Black fenders on all four wheels give a wider, tougher look while also protecting the body.",
++  "Varian Cross": "Cross variant",
++  "Kabin lebih terang dan terasa lebih lega, dengan pemandangan langit di atas kepala.": "A brighter, more open cabin with a view of the sky overhead.",
++  "Kursi depan nyaman untuk perjalanan jauh": "Front seats comfortable for long trips",
++  "Kursi pengemudi elektrik 12 arah, kursi penumpang depan dengan sandaran kaki, serta kursi baris pertama dengan ventilasi dan pijat.": "12-way power driver's seat, a front passenger seat with a leg rest, and first-row seats with ventilation and massage.",
++  "Kulkas mini di konsol tengah": "Mini fridge in the center console",
++  "Menjaga minuman tetap dingin atau hangat di rentang suhu -6°C sampai 50°C.": "Keeps drinks cool or warm in a temperature range of -6°C to 50°C.",
++  "Ruang penyimpanan di banyak sudut": "Storage in many corners",
++  "Laci dashboard, tempat tisu, gantungan, dan wadah ponsel di konsol memudahkan menata barang kecil.": "A dashboard drawer, tissue holder, hooks, and a phone holder on the console make it easy to organize small items.",
++  "Kabin lapang yang bisa diatur": "Spacious, configurable cabin",
++  "Sandaran kursi belakang dapat dilipat untuk membuat area bagasi lebih luas dan rata.": "The rear seat backs can be folded to create a larger, flat cargo area.",
++  "Ruang kepala lega dan kabin lebih terang, termasuk untuk penumpang baris belakang.": "Generous headroom and a brighter cabin, including for rear-row passengers.",
++  "Layar 15,6 inci, W-HUD, dan panel LCD 10,25 inci": "15.6-inch screen, W-HUD, and 10.25-inch LCD panel",
++  "Layar sentuh pintar di tengah, tampilan informasi di kaca depan (W-HUD), dan panel instrumen digital di depan pengemudi.": "A smart touchscreen in the center, windshield information display (W-HUD), and a digital instrument cluster in front of the driver.",
++  "Asisten berkendara cerdas (ADAS)": "Intelligent driver assistance (ADAS)",
++  "20 fitur bantuan keselamatan berkendara, dengan bantuan pengereman saat ban pecah hingga kecepatan 140 km/jam.": "20 driving safety assistance features, with braking assistance during a tire blowout at speeds up to 140 km/h.",
++  "VtoL (Vehicle to Load)": "VtoL (Vehicle to Load)",
++  "Mobil bisa menjadi sumber listrik untuk peralatan di luar, misalnya saat berkemah.": "The car can act as a power source for outdoor equipment, for example when camping.",
++  "U-turn pivot dan putar 360 derajat": "U-turn pivot and 360-degree spin",
++  "Putar balik di ruang yang sangat sempit atau berputar penuh di tempat.": "Turn around in a very tight space or spin fully on the spot.",
++  "Mode multi-medan dan crawl": "Multi-terrain and crawl modes",
++  "Pilihan mode untuk salju, gunung, lumpur, dan pasir, ditambah mode crawl (creep) untuk melintasi medan berat dengan pelan.": "Mode options for snow, mountain, mud, and sand, plus a crawl (creep) mode for slowly crossing rough terrain.",
++  "Peredam yang bisa diatur ke karakter nyaman atau sporty sesuai gaya berkendara.": "Dampers that can be set to a comfortable or sporty character to match your driving style.",
++  "Performa tinggi dengan DM-p": "High performance with DM-p",
++  "Mesin 1.5 turbo khusus hybrid 110 kW, tenaga total motor 360 kW, torsi maksimum 630 Nm, dan 0–100 km/jam dalam 4,8 detik.": "A dedicated 1.5 turbo hybrid engine producing 110 kW, total motor power of 360 kW, maximum torque of 630 Nm, and 0–100 km/h in 4.8 seconds.",
++  "Kabin mewah dengan lampu ambient": "Luxurious cabin with ambient lighting",
++  "Kursi berpola jahitan wajik, dashboard dua warna, layar sentuh besar di tengah, dan lampu ambient biru menciptakan suasana kabin yang elegan.": "Diamond-stitch seats, a two-tone dashboard, a large center touchscreen, and blue ambient lighting create an elegant cabin atmosphere.",
++  "Devialet Premium Sound System": "Devialet Premium Sound System",
++  "Sistem audio premium Devialet dengan grille speaker bermotif yang menyatu dengan panel pintu.": "Devialet premium audio with a patterned speaker grille that blends into the door panel.",
++  "Konsol tengah baru": "New center console",
++  "Deretan tombol fisik dan kenop bertekstur memudahkan akses fungsi utama seperti start/stop, lampu hazard, dan pengaturan kipas AC.": "A row of physical buttons and textured knobs gives easy access to key functions such as start/stop, hazard lights, and AC fan settings.",
++  "Detail suspensi depan": "Front suspension detail",
++  "Peredam, pegas, dan sistem rem di roda depan, bagian dari suspensi yang menjaga kenyamanan berkendara.": "The damper, spring, and brake system at the front wheel, part of the suspension that keeps the ride comfortable.",
++  "Sasis dengan baterai di lantai": "Chassis with the battery in the floor",
++  "Ilustrasi tembus pandang memperlihatkan baterai di bawah lantai kabin, dengan suspensi dan sistem kemudi di bagian depan.": "A see-through illustration shows the battery under the cabin floor, with the suspension and steering system at the front.",
++  "Pengaturan suspensi, kemudi, dan rem": "Suspension, steering, and brake settings",
++  "Layar sentuh menyediakan mode DiSus Comfort atau Sport, Comfort Control (Soft, Medium, Strong), serta mode bantuan kemudi dan rem.": "The touchscreen offers DiSus Comfort or Sport modes, Comfort Control (Soft, Medium, Strong), and steering and brake assist modes.",
++  "9 airbag untuk tiga baris kursi": "9 airbags across three rows",
++  "Sistem 9 airbag SRS dirancang melindungi penumpang di ketiga baris kursi.": "A 9-airbag SRS system designed to protect occupants in all three rows of seats.",
++  "Rangka baja berkekuatan tinggi": "High-strength steel frame",
++  "Struktur bodi dari rangka baja berkekuatan tinggi dengan perlindungan tabrakan lanjutan.": "A body structure built on a high-strength steel frame with advanced collision protection.",
++  "Bantuan berkendara cerdas (ADAS)": "Intelligent driver assistance (ADAS)",
++  "Sistem bantuan pengemudi canggih meningkatkan keselamatan dan rasa percaya diri di setiap perjalanan.": "Advanced driver assistance systems enhance safety and confidence on every journey.",
++  "Foto untuk ilustrasi. Ketersediaan fitur berbeda per varian, konfirmasikan ke sales kami.": "Photos are for illustration. Feature availability differs by variant; please confirm with our sales team.",
++  "Catatan tambahan (opsional)": "Additional notes (optional)",
++  "Stasiun FLASH Charging": "FLASH Charging stations",
++  "4,5 detik.": "4.5 seconds.",
++  "Chat WhatsApp": "Chat on WhatsApp"
++};
++
++/* Kunci = teks Inggris yang tertulis di index.html; nilai = tampilan pada mode ID. Saat mode EN, i18n.js menampilkan kembali teks Inggrisnya. */
++window.BYD_I18N_SRC = {
++  "Models ▾": "Model ▾",
++  "Technology": "Teknologi",
++  "About BYD ▾": "Tentang BYD ▾",
++  "Innovation": "Inovasi",
++  "Sustainability": "Keberlanjutan",
++  "Global Experience": "Pengalaman Global",
++  "Find a Dealer": "Temukan Dealer",
++  "Explore Model": "Jelajahi Model",
++  "Book a Test Drive": "Booking Test Drive",
++  "Lineup": "Jajaran Model",
++  "Intelligent Driving": "Berkendara Cerdas",
++  "Submit Booking": "Kirim Booking",
++  "About BYD": "Tentang BYD",
++  "Globalization": "Globalisasi",
++  "Auto": "Otomotif",
++  "Ultra Safety": "Keamanan Ultra",
++  "Ultra Strength": "Kekuatan Ultra",
++  "Ultra-long Range": "Jarak Tempuh Ultra Jauh",
++  "Ultra-long Lifespan": "Umur Pakai Ultra Panjang",
++  "Ultra-high Charging": "Pengisian Ultra Cepat",
++  "Safety": "Keselamatan",
++  "High Efficiency": "Efisiensi Tinggi",
++  "Intelligence": "Kecerdasan",
++  "Aesthetics": "Estetika",
++  "Vehicle Safety": "Keselamatan Kendaraan",
++  "Market Performance": "Kinerja Pasar",
++  "Pollution and Emission Reduction": "Pengurangan Polusi dan Emisi",
++  "DiSus – Intelligent Body Control": "DiSus – Kontrol Bodi Cerdas",
++  "Dealer Locator": "Lokasi Dealer",
++  "Contact": "Kontak",
++  "Models": "Model",
++  "NEW LAUNCH": "PELUNCURAN BARU",
++  "DISCOVER MORE": "PELAJARI LEBIH LANJUT",
++  "The new generation plug-in hybrid SUV. Dual Mode technology, up to 1.000 km combined range, powerful performance, and spacious for more journeys.": "SUV plug-in hybrid generasi terbaru. Teknologi Dual Mode, jarak tempuh gabungan hingga 1.000 km, performa bertenaga, dan lapang untuk lebih banyak perjalanan."
++};
++window.BYD_I18N_SRC_EN = {"The new generation plug-in hybrid SUV. Dual Mode technology, up to 1.000 km combined range, powerful performance, and spacious for more journeys.": "The new generation plug-in hybrid SUV. Dual Mode technology, up to 1,000 km combined range, powerful performance, and spacious for more journeys."};
+diff --git a/js/i18n.js b/js/i18n.js
+index 029e505..42b714c 100644
+--- a/js/i18n.js
++++ b/js/i18n.js
+@@ -242,6 +242,7 @@ var EN={
+ "Harga OTR Bali (mulai)": "Bali OTR Price (from)"
+ };
+ var LS="byd-lang",cur="id",obs=null;
++if(window.BYD_I18N_EXTRA){for(var xk in window.BYD_I18N_EXTRA){if(Object.prototype.hasOwnProperty.call(window.BYD_I18N_EXTRA,xk))EN[xk.replace(/[\s\u00a0]+/g," ").trim()]=window.BYD_I18N_EXTRA[xk]}}
+ var collapse=function(s){return s.replace(/[\s\u00a0]+/g," ").trim()};
+ /* Indonesian numbers -> English: 1.000.000 -> 1,000,000 and 20,5 -> 20.5 */
+ function N(s){return String(s).replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+,\d+/g,function(x){return x.replace(/\./g,"~").replace(/,/g,".").replace(/~/g,",")})}
+@@ -321,6 +322,16 @@ function set(l,save){
+   document.dispatchEvent(new CustomEvent("byd:lang",{detail:l}));
+ }
+ window.BYD_I18N={set:set,sync:function(){T0=document.title;M0=meta?meta.getAttribute("content"):"";head()},get:function(){return cur},tr:function(s){return cur==="en"?tr(s):s}};
++
++/* Teks sumber HTML yang berbahasa Inggris: tampil Indonesia di mode ID, Inggris di mode EN (lihat js/i18n-extra.js) */
++var SRCMAP={};
++if(window.BYD_I18N_SRC){for(var sk in window.BYD_I18N_SRC){if(!Object.prototype.hasOwnProperty.call(window.BYD_I18N_SRC,sk))continue;var sv=window.BYD_I18N_SRC[sk],ek=collapse(sk);SRCMAP[ek]=sv;EN[collapse(sv)]=(window.BYD_I18N_SRC_EN&&window.BYD_I18N_SRC_EN[sk])||sk}}
++function fixSource(){
++  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
++  while((n=w.nextNode())){var p=n.parentElement;if(!p||skipEl(p))continue;var k=collapse(n.nodeValue);if(Object.prototype.hasOwnProperty.call(SRCMAP,k))list.push([n,k])}
++  list.forEach(function(x){x[0].nodeValue=keepWS(x[0].nodeValue,SRCMAP[x[1]])})
++}
++fixSource();
+ var sel=document.getElementById("lang");
+ if(sel)sel.addEventListener("change",function(){set(sel.value.toLowerCase())});
+ var saved="id";try{saved=localStorage.getItem(LS)||"id"}catch(e){}
+diff --git a/seo-lastmod.json b/seo-lastmod.json
+index 3931fea..c1d0e43 100644
+--- a/seo-lastmod.json
++++ b/seo-lastmod.json
+@@ -1,50 +1,50 @@
+ {
+   "/": {
+-    "hash": "1fe920fc4ca606ec",
+-    "lastmod": "2026-12-16"
++    "hash": "64884bdb9cd3de46",
++    "lastmod": "2026-12-17"
+   },
+   "/simulasi-kredit": {
+-    "hash": "fa7dc8491b22763a",
+-    "lastmod": "2026-12-16"
++    "hash": "7b20bc76e1863804",
++    "lastmod": "2026-12-17"
+   },
+   "/model/atto-1": {
+-    "hash": "5a1102f1b93e7060",
+-    "lastmod": "2026-12-16"
++    "hash": "53f60aa81f1fa934",
++    "lastmod": "2026-12-17"
+   },
+   "/model/atto-3": {
+-    "hash": "7bf4b6ec5a6d3864",
+-    "lastmod": "2026-12-16"
++    "hash": "00d270f5aafab0a1",
++    "lastmod": "2026-12-17"
+   },
+   "/model/dolphin": {
+-    "hash": "aacdca9200fd515e",
+-    "lastmod": "2026-12-16"
++    "hash": "46d8769eafd1e025",
++    "lastmod": "2026-12-17"
+   },
+   "/model/sealion-7": {
+-    "hash": "c3b40b735efad7ff",
+-    "lastmod": "2026-12-16"
++    "hash": "3bd77afb274adea9",
++    "lastmod": "2026-12-17"
+   },
+   "/model/seal": {
+-    "hash": "ce6aab48d0ed7f56",
+-    "lastmod": "2026-12-16"
++    "hash": "27126a435628f7a7",
++    "lastmod": "2026-12-17"
+   },
+   "/model/m6": {
+-    "hash": "21592c3253c93c00",
+-    "lastmod": "2026-12-16"
++    "hash": "d70da2248c3e103d",
++    "lastmod": "2026-12-17"
+   },
+   "/model/m6-dm": {
+-    "hash": "43b69c063be5759d",
+-    "lastmod": "2026-12-16"
++    "hash": "9c1cdb6fee021ad1",
++    "lastmod": "2026-12-17"
+   },
+   "/model/titan-7-dm": {
+-    "hash": "9fc061c0be1981b2",
+-    "lastmod": "2026-12-16"
++    "hash": "705b2e4345e1c7be",
++    "lastmod": "2026-12-17"
+   },
+   "/model/denza-d9": {
+-    "hash": "2f343014ca51c9df",
+-    "lastmod": "2026-12-16"
++    "hash": "86bcc27b29a3f3fc",
++    "lastmod": "2026-12-17"
+   },
+   "/model/denza-z9-gt": {
+-    "hash": "cbf37f8bb881a34d",
+-    "lastmod": "2026-12-16"
++    "hash": "6ec02924ced1a31c",
++    "lastmod": "2026-12-17"
+   }
+ }
+diff --git a/sitemap.xml b/sitemap.xml
+index 85847fa..cab4a84 100644
+--- a/sitemap.xml
++++ b/sitemap.xml
+@@ -2,50 +2,50 @@
+ <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+   <url>
+     <loc>https://byd-bali.vercel.app/</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/simulasi-kredit</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/atto-1</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/atto-3</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/dolphin</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/sealion-7</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/seal</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/m6</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/m6-dm</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/titan-7-dm</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/denza-d9</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+   <url>
+     <loc>https://byd-bali.vercel.app/model/denza-z9-gt</loc>
+-    <lastmod>2026-12-16</lastmod>
++    <lastmod>2026-12-17</lastmod>
+   </url>
+ </urlset>
