@@ -1,0 +1,28 @@
+/* Animasi scroll (diatur oleh js/scroll-fx.js). Semua efek mati otomatis jika perangkat memakai "reduce motion". */
+.sfx-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#e60012,#ff6a5c);will-change:transform}
+
+/* Elemen yang menunggu giliran tampil */
+.sx{opacity:0;will-change:opacity,transform;transition:opacity .9s cubic-bezier(.22,.8,.24,1),transform .9s cubic-bezier(.22,.8,.24,1)!important}
+.sx-up{transform:translate3d(0,34px,0)}
+.sx-card{transform:translate3d(0,56px,0) scale(.965)}
+.sx-img{transform:translate3d(0,40px,0)}
+.sx.sx-in{opacity:1;transform:none}
+
+/* Gambar mengecil perlahan saat kartu / foto fitur muncul */
+.sx-card .stage img,.sx-img img{transform:scale(1.12);transition:transform 1.5s cubic-bezier(.2,.7,.2,1)}
+.sx-card.sx-in .stage img,.sx-img.sx-in img{transform:none}
+
+/* Hover kartu Explore */
+.card .stage{overflow:hidden}
+.card .stage img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.card:hover .stage img{transform:scale(1.045)}
+
+/* Parallax foto lebar (About) */
+.fwi>img{will-change:transform;transform:scale(1.14)}
+
+@media (prefers-reduced-motion:reduce){
+  .sfx-bar{display:none}
+  .sx{opacity:1!important;transform:none!important;transition:none!important}
+  .sx-card .stage img,.sx-img img,.fwi>img{transform:none!important;transition:none!important}
+  .card:hover .stage img{transform:none}
+}
