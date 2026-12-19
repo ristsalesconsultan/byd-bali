@@ -8,14 +8,57 @@ index 5726be4..c2a469f 100644
  .arc{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:0;pointer-events:none;display:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
  .hero.arc-on .arc{display:block}
  .hero.arc-on #himg{mix-blend-mode:normal}
+diff --git a/css/scroll-fx.css b/css/scroll-fx.css
+new file mode 100644
+index 0000000..b142038
+--- /dev/null
++++ b/css/scroll-fx.css
+@@ -0,0 +1,28 @@
++/* Animasi scroll (diatur oleh js/scroll-fx.js). Semua efek mati otomatis jika perangkat memakai "reduce motion". */
++.sfx-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#e60012,#ff6a5c);will-change:transform}
++
++/* Elemen yang menunggu giliran tampil */
++.sx{opacity:0;will-change:opacity,transform;transition:opacity .9s cubic-bezier(.22,.8,.24,1),transform .9s cubic-bezier(.22,.8,.24,1)!important}
++.sx-up{transform:translate3d(0,34px,0)}
++.sx-card{transform:translate3d(0,56px,0) scale(.965)}
++.sx-img{transform:translate3d(0,40px,0)}
++.sx.sx-in{opacity:1;transform:none}
++
++/* Gambar mengecil perlahan saat kartu / foto fitur muncul */
++.sx-card .stage img,.sx-img img{transform:scale(1.12);transition:transform 1.5s cubic-bezier(.2,.7,.2,1)}
++.sx-card.sx-in .stage img,.sx-img.sx-in img{transform:none}
++
++/* Hover kartu Explore */
++.card .stage{overflow:hidden}
++.card .stage img{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
++.card:hover .stage img{transform:scale(1.045)}
++
++/* Parallax foto lebar (About) */
++.fwi>img{will-change:transform;transform:scale(1.14)}
++
++@media (prefers-reduced-motion:reduce){
++  .sfx-bar{display:none}
++  .sx{opacity:1!important;transform:none!important;transition:none!important}
++  .sx-card .stage img,.sx-img img,.fwi>img{transform:none!important;transition:none!important}
++  .card:hover .stage img{transform:none}
++}
 diff --git a/index.html b/index.html
-index 8ec3ae3..038b419 100644
+index 8ec3ae3..30fadf3 100644
 --- a/index.html
 +++ b/index.html
-@@ -138,4 +138,5 @@
+@@ -16,6 +16,7 @@
+ <!--seo:end-->
+ <link rel="stylesheet" href="/css/styles.css">
+ <link rel="stylesheet" href="/css/hero-arc.css">
++<link rel="stylesheet" href="/css/scroll-fx.css">
+ </head><body>
+ <header><div class="nv"><a class="logo" href="/" aria-label="BYD Arista Denpasar"><img class="lg" src="/images/brand/byd-logo.png" alt="Logo BYD" width="62" height="38"></a>
+ <button class="burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="mn">☰</button>
+@@ -138,4 +139,6 @@
  <script src="/js/analytics.js"></script>
  <script src="/js/app.js"></script>
  <script src="/js/hero-arc.js"></script>
++<script src="/js/scroll-fx.js"></script>
 +<script src="/js/i18n-extra.js"></script>
  <script src="/js/i18n.js"></script></body></html>
 diff --git a/js/hero-arc.js b/js/hero-arc.js
@@ -319,8 +362,117 @@ index 029e505..42b714c 100644
  var sel=document.getElementById("lang");
  if(sel)sel.addEventListener("change",function(){set(sel.value.toLowerCase())});
  var saved="id";try{saved=localStorage.getItem(LS)||"id"}catch(e){}
+diff --git a/js/scroll-fx.js b/js/scroll-fx.js
+new file mode 100644
+index 0000000..8526431
+--- /dev/null
++++ b/js/scroll-fx.js
+@@ -0,0 +1,103 @@
++/* Animasi scroll: muncul bertahap (stagger), kartu Explore, foto fitur, parallax foto lebar, dan progress bar.
++   Berdiri sendiri: tidak mengubah app.js. Elemen baru (filter Explore, halaman detail) dipantau otomatis. */
++(function () {
++  'use strict';
++  if (!('IntersectionObserver' in window)) return;
++  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
++  var doc = document.documentElement;
++
++  /* ---------- progress bar ---------- */
++  var bar = document.createElement('div');
++  bar.className = 'sfx-bar';
++  bar.setAttribute('aria-hidden', 'true');
++  document.body.appendChild(bar);
++
++  /* ---------- parallax foto lebar ---------- */
++  var fwi = [], ticking = false;
++  function frame() {
++    ticking = false;
++    var h = doc.scrollHeight - innerHeight;
++    bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
++    if (RM) return;
++    var vh = innerHeight;
++    for (var i = 0; i < fwi.length; i++) {
++      var s = fwi[i], r = s.getBoundingClientRect();
++      if (r.bottom < -100 || r.top > vh + 100 || !r.height) continue;
++      var p = (r.top + r.height / 2 - vh / 2) / vh;          // -1 .. 1
++      p = Math.max(-1, Math.min(1, p));
++      var img = s.firstElementChild;
++      if (img && img.tagName === 'IMG') img.style.transform = 'translate3d(0,' + (p * -5).toFixed(2) + '%,0) scale(1.14)';
++    }
++  }
++  function tick() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
++  addEventListener('scroll', tick, { passive: true });
++  addEventListener('resize', tick);
++
++  if (RM) { frame(); return; }
++
++  /* ---------- reveal bertahap ---------- */
++  var RULES = [
++    ['section:not(.fwi):not(.hero) > .wrap > *:not(.rail):not(.chips):not(.rev):not(.mcs):not(.fts)', 'up'],
++    ['#chips button', 'up'],
++    ['#rail .card', 'card'],
++    ['.mcs .mc', 'up'],
++    ['.fts .ft', 'up'],
++    ['.fitur-in > h2', 'up'],
++    ['.fitur-grid figure', 'img'],
++    ['.fitur-note', 'up']
++  ];
++  var SEL = RULES.map(function (r) { return r[0]; }).join(',');
++
++  var io = new IntersectionObserver(function (entries) {
++    var hit = entries.filter(function (e) { return e.isIntersecting; });
++    hit.sort(function (a, b) {
++      var A = a.boundingClientRect, B = b.boundingClientRect;
++      return (Math.abs(A.top - B.top) > 40 ? A.top - B.top : A.left - B.left);
++    });
++    hit.forEach(function (e, i) {
++      var el = e.target;
++      io.unobserve(el);
++      el.style.transitionDelay = Math.min(i, 5) * 85 + 'ms';
++      requestAnimationFrame(function () { el.classList.add('sx-in'); });
++      setTimeout(function () {                 // bersihkan agar hover & gaya asli kembali normal
++        el.classList.remove('sx', 'sx-up', 'sx-card', 'sx-img', 'sx-in');
++        el.style.transitionDelay = '';
++      }, 2100 + i * 85);
++    });
++  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
++
++  var firstPass = true;
++  function scan() {
++    var nodes = document.querySelectorAll(SEL);
++    var vh = innerHeight;
++    for (var n = 0; n < nodes.length; n++) {
++      var el = nodes[n];
++      if (el.dataset.sx || el.closest('.rev') || el.closest('#hero') || el.closest('header')) continue;
++      el.dataset.sx = '1';
++      var kind = 'up';
++      for (var k = 0; k < RULES.length; k++) { if (el.matches(RULES[k][0])) { kind = RULES[k][1]; break; } }
++      var r = el.getBoundingClientRect();
++      // saat halaman pertama dibuka, bagian yang sudah terlihat tidak perlu animasi (hindari kedip)
++      if (firstPass && r.height && r.top < vh * 0.9 && r.bottom > 0) continue;
++      el.classList.add('sx', 'sx-' + kind);
++      io.observe(el);
++    }
++    firstPass = false;
++  }
++
++  function scanFwi() {
++    fwi = [].slice.call(document.querySelectorAll('.fwi'));
++    tick();
++  }
++
++  var pending = false;
++  new MutationObserver(function () {
++    if (pending) return;
++    pending = true;
++    requestAnimationFrame(function () { pending = false; scan(); scanFwi(); });
++  }).observe(document.body, { childList: true, subtree: true });
++
++  scan();
++  scanFwi();
++  frame();
++})();
 diff --git a/seo-lastmod.json b/seo-lastmod.json
-index 3931fea..c1d0e43 100644
+index 3931fea..b10943a 100644
 --- a/seo-lastmod.json
 +++ b/seo-lastmod.json
 @@ -1,50 +1,50 @@
@@ -328,78 +480,78 @@ index 3931fea..c1d0e43 100644
    "/": {
 -    "hash": "1fe920fc4ca606ec",
 -    "lastmod": "2026-12-16"
-+    "hash": "64884bdb9cd3de46",
-+    "lastmod": "2026-12-17"
++    "hash": "656c28645eb38f96",
++    "lastmod": "2026-12-19"
    },
    "/simulasi-kredit": {
 -    "hash": "fa7dc8491b22763a",
 -    "lastmod": "2026-12-16"
-+    "hash": "7b20bc76e1863804",
-+    "lastmod": "2026-12-17"
++    "hash": "410338a55d4fe349",
++    "lastmod": "2026-12-19"
    },
    "/model/atto-1": {
 -    "hash": "5a1102f1b93e7060",
 -    "lastmod": "2026-12-16"
-+    "hash": "53f60aa81f1fa934",
-+    "lastmod": "2026-12-17"
++    "hash": "252af6415b0f3a5b",
++    "lastmod": "2026-12-19"
    },
    "/model/atto-3": {
 -    "hash": "7bf4b6ec5a6d3864",
 -    "lastmod": "2026-12-16"
-+    "hash": "00d270f5aafab0a1",
-+    "lastmod": "2026-12-17"
++    "hash": "df879f3be3503f97",
++    "lastmod": "2026-12-19"
    },
    "/model/dolphin": {
 -    "hash": "aacdca9200fd515e",
 -    "lastmod": "2026-12-16"
-+    "hash": "46d8769eafd1e025",
-+    "lastmod": "2026-12-17"
++    "hash": "8a22df54675ada2a",
++    "lastmod": "2026-12-19"
    },
    "/model/sealion-7": {
 -    "hash": "c3b40b735efad7ff",
 -    "lastmod": "2026-12-16"
-+    "hash": "3bd77afb274adea9",
-+    "lastmod": "2026-12-17"
++    "hash": "b0322b6a968d6653",
++    "lastmod": "2026-12-19"
    },
    "/model/seal": {
 -    "hash": "ce6aab48d0ed7f56",
 -    "lastmod": "2026-12-16"
-+    "hash": "27126a435628f7a7",
-+    "lastmod": "2026-12-17"
++    "hash": "1cd532da6dad4c28",
++    "lastmod": "2026-12-19"
    },
    "/model/m6": {
 -    "hash": "21592c3253c93c00",
 -    "lastmod": "2026-12-16"
-+    "hash": "d70da2248c3e103d",
-+    "lastmod": "2026-12-17"
++    "hash": "d04c21bb3f285664",
++    "lastmod": "2026-12-19"
    },
    "/model/m6-dm": {
 -    "hash": "43b69c063be5759d",
 -    "lastmod": "2026-12-16"
-+    "hash": "9c1cdb6fee021ad1",
-+    "lastmod": "2026-12-17"
++    "hash": "35aa909f8604f0dd",
++    "lastmod": "2026-12-19"
    },
    "/model/titan-7-dm": {
 -    "hash": "9fc061c0be1981b2",
 -    "lastmod": "2026-12-16"
-+    "hash": "705b2e4345e1c7be",
-+    "lastmod": "2026-12-17"
++    "hash": "17e2301317abbdbf",
++    "lastmod": "2026-12-19"
    },
    "/model/denza-d9": {
 -    "hash": "2f343014ca51c9df",
 -    "lastmod": "2026-12-16"
-+    "hash": "86bcc27b29a3f3fc",
-+    "lastmod": "2026-12-17"
++    "hash": "b827e0ffbeb66c39",
++    "lastmod": "2026-12-19"
    },
    "/model/denza-z9-gt": {
 -    "hash": "cbf37f8bb881a34d",
 -    "lastmod": "2026-12-16"
-+    "hash": "6ec02924ced1a31c",
-+    "lastmod": "2026-12-17"
++    "hash": "983a7ca93d283b37",
++    "lastmod": "2026-12-19"
    }
  }
 diff --git a/sitemap.xml b/sitemap.xml
-index 85847fa..cab4a84 100644
+index 85847fa..c7ada75 100644
 --- a/sitemap.xml
 +++ b/sitemap.xml
 @@ -2,50 +2,50 @@
@@ -407,61 +559,61 @@ index 85847fa..cab4a84 100644
    <url>
      <loc>https://byd-bali.vercel.app/</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/simulasi-kredit</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/atto-1</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/atto-3</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/dolphin</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/sealion-7</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/seal</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/m6</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/m6-dm</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/titan-7-dm</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/denza-d9</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
    <url>
      <loc>https://byd-bali.vercel.app/model/denza-z9-gt</loc>
 -    <lastmod>2026-12-16</lastmod>
-+    <lastmod>2026-12-17</lastmod>
++    <lastmod>2026-12-19</lastmod>
    </url>
  </urlset>

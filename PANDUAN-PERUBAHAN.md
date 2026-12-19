@@ -24,8 +24,10 @@ Folder ini sudah berisi file hasil jadi. Anda bisa **mengganti file langsung**, 
 | **BARU** | `js/i18n-extra.js` | Terjemahan EN semua teks "Fitur" (8 model lama + D9) dan peta teks Inggris→Indonesia untuk mode ID |
 | **GANTI** | `js/hero-arc.js` | Tambah Denza D9 + perbaikan judul dan alt agar bisa diterjemah |
 | **GANTI** | `js/i18n.js` | +11 baris (menggabungkan `i18n-extra.js`) |
-| **GANTI** | `index.html` | +1 baris `<script>` |
+| **GANTI** | `index.html` | +3 baris: 1 `<link>` css dan 2 `<script>` (lihat bagian 7) |
 | GANTI (hasil sync) | `seo-lastmod.json`, `sitemap.xml` | Dibuat otomatis oleh `npm run seo:sync` |
+| **BARU** | `css/scroll-fx.css` | Gaya animasi scroll |
+| **BARU** | `js/scroll-fx.js` | Logika animasi scroll (berdiri sendiri, `app.js` tidak diubah) |
 | Opsional | `css/hero-arc.css` | Hanya komentar |
 
 `semua-perubahan.diff` berisi seluruh perubahan dalam format diff.
@@ -153,3 +155,34 @@ Konsekuensi: teks di foto mobil dan nama resmi di materi BYD tetap "Denza".
 - **Teks fitur D9** hanya memuat hal yang tampak atau tertulis di foto (Devialet, 9 airbag, DiSus Comfort/Sport, rangka baja, ADAS). Angka spesifik (jumlah speaker, level ADAS, ukuran layar) tidak saya tulis karena tidak ada di foto. Tambahkan dari brosur resmi bila ada.
 - **Denza Z9 GT** belum punya galeri hero-arc dan fitur; kirim fotonya bila ingin diperlakukan sama.
 - Data D9 di `app.js` (harga Rp 1.099.000.000, 230 kW / 360 Nm, 103 kWh, 600 km) tidak saya ubah.
+
+---
+
+## 7. Animasi scroll (Explore, detail, seluruh halaman)
+
+**Edit `index.html` (3 baris):**
+```html
+<!-- di <head>, tepat di bawah link hero-arc.css -->
+<link rel="stylesheet" href="/css/scroll-fx.css">
+
+<!-- di bagian bawah, sebelum i18n-extra.js -->
+<script src="/js/scroll-fx.js"></script>
+<script src="/js/i18n-extra.js"></script>
+<script src="/js/i18n.js"></script>
+```
+Lalu upload `css/scroll-fx.css` dan `js/scroll-fx.js`, dan jalankan `npm run seo:sync` (atau ganti `seo-lastmod.json` dan `sitemap.xml`).
+
+**Efek yang ditambahkan:**
+- **Explore (Pilih BYD Anda):** judul dan chip muncul bertahap. Kartu mobil naik dan membesar halus satu per satu (jeda 85 ms), foto di dalam kartu mengecil pelan dari 112% ke 100%. Saat chip filter diklik (SUV, MPV, dll.) kartu hasil filter muncul lagi dengan animasi yang sama. Hover kartu: foto zoom 4,5%.
+- **Halaman detail:** judul fitur dan foto fitur Denza D9 (juga model lain) muncul bertahap dengan efek zoom-out halus.
+- **Seluruh halaman:** setiap blok di section (eyebrow, judul, paragraf, form, dealer, kredit) muncul naik halus saat discroll.
+- **Parallax** pada foto lebar di halaman About (bergeser maks. 5%).
+- **Progress bar** merah tipis di paling atas layar yang mengikuti posisi scroll.
+
+**Sifat teknis:**
+- Konten yang sudah terlihat saat halaman pertama dibuka tidak dianimasikan (tidak ada kedip). Elemen `.rev` lama dan hero tidak disentuh.
+- Setelah animasi selesai, class animasi dilepas otomatis, jadi hover dan CSS lama kembali normal.
+- Perangkat dengan setelan "Reduce motion" tidak mendapat animasi sama sekali (semua tampil langsung).
+- Elemen baru (hasil filter, halaman detail) dipantau otomatis oleh `MutationObserver`.
+
+**Mengubah gaya:** durasi dan jarak ada di `css/scroll-fx.css` (`.sx`, `.sx-up`, `.sx-card`); jeda antar kartu (`85`) dan target elemen (`RULES`) ada di `js/scroll-fx.js`.
